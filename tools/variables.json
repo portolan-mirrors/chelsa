@@ -1,0 +1,493 @@
+{
+ "_sources": {
+  "bioclimplus": {
+   "title": "Brun et al. (2022), ESSD 14, 5573-5603",
+   "url": "https://essd.copernicus.org/articles/14/5573/2022/"
+  },
+  "header": {
+   "title": "The GeoTIFF's own metadata (variable_long_name, variable_unit)"
+  },
+  "spec": {
+   "title": "CHELSA V2.1 technical specification, section 7.1",
+   "url": "https://www.envidat.ch/dataset/2adb0c83-4653-4337-af28-f75c63ab7c74/resource/61fff0a7-6abb-45f7-a5f6-48f6e2c24851/download/chelsa_file_specification.pdf"
+  }
+ },
+ "variables": {
+  "bio01": {
+   "definition": "Mean annual daily mean air temperatures averaged over 1 year.",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio02": {
+   "definition": "Mean diurnal range of temperatures averaged over 1 year.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio03": {
+   "definition": "Ratio of diurnal variation to annual variation in temperatures.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio04": {
+   "definition": "Standard deviation of the monthly mean temperatures.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio05": {
+   "definition": "The highest temperature of any monthly daily mean maximum temperature.",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio06": {
+   "definition": "The lowest temperature of any monthly daily mean maximum temperature.",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio07": {
+   "definition": "The difference between the Maximum Temperature of Warmest month and the Minimum Temperature of Coldest month.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio08": {
+   "definition": "Mean daily mean air temperatures of the wettest quarter. The wettest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio09": {
+   "definition": "Mean daily mean air temperatures of the driest quarter. The driest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio10": {
+   "definition": "Mean daily mean air temperatures of the warmest quarter. The warmest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio11": {
+   "definition": "Mean daily mean air temperatures of the coldest quarter. The coldest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "bio12": {
+   "definition": "Accumulated precipitation amount over 1 year.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio13": {
+   "definition": "The precipitation of the wettest month.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio14": {
+   "definition": "The precipitation of the driest month.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio15": {
+   "definition": "The Coefficient of Variation is the standard deviation of the monthly precipitation estimates expressed as a percentage of the mean of those estimates (i.e. the annual mean).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio16": {
+   "definition": "Mean monthly precipitation amount of the wettest quarter. The wettest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio17": {
+   "definition": "Mean monthly precipitation amount of the driest quarter. The driest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio18": {
+   "definition": "Mean monthly precipitation amount of the warmest quarter. The warmest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "bio19": {
+   "definition": "Mean monthly precipitation amount of the coldest quarter. The coldest quarter of the year is determined (to the nearest month).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "clt": {
+   "definition": "The cloud area fraction represents the fraction of a grid cell that is covered by clouds across the entire atmospheric column, as seen from the Earth's surface or the top of the atmosphere.",
+   "source": "bioclimplus"
+  },
+  "cltmax": {
+   "source": "bioclimplus",
+   "summary_of": "clt"
+  },
+  "cltmean": {
+   "source": "bioclimplus",
+   "summary_of": "clt"
+  },
+  "cltmin": {
+   "source": "bioclimplus",
+   "summary_of": "clt"
+  },
+  "cltrange": {
+   "source": "bioclimplus",
+   "summary_of": "clt"
+  },
+  "cmi": {
+   "definition": "The climate moisture index (cmi, Hogg, 1997), i.e., the difference between precipitation and potential evapotranspiration (pet).",
+   "source": "bioclimplus"
+  },
+  "cmimax": {
+   "source": "bioclimplus",
+   "summary_of": "cmi"
+  },
+  "cmimean": {
+   "source": "bioclimplus",
+   "summary_of": "cmi"
+  },
+  "cmimin": {
+   "source": "bioclimplus",
+   "summary_of": "cmi"
+  },
+  "cmirange": {
+   "source": "bioclimplus",
+   "summary_of": "cmi"
+  },
+  "esd": {
+   "definition": null,
+   "quirk": "CHELSA publishes no definition or unit for this variable. Its header names it only (extreme_snowfall_days, statistic mean_of_annual_values over 30 years). It has float32 values with -9999 as nodata. Its thresholds and unit are unknown.",
+   "source": "header"
+  },
+  "fcf": {
+   "definition": "Number of events in which tmin or tmax go above, or below 0°C.",
+   "source": "spec",
+   "spec_unit": "count"
+  },
+  "fgd": {
+   "definition": "First day of the growing season according to TREELIM (https://doi.org/10.1007/s00035-014-0124-0).",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "gdd0": {
+   "definition": "Heat sum of all days above the 0°C temperature accumulated over 1 year.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "gdd10": {
+   "definition": "Heat sum of all days above the 10°C temperature accumulated over 1 year.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "gdd5": {
+   "definition": "Heat sum of all days above the 5°C temperature accumulated over 1 year.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "gddlgd0": {
+   "definition": "Last day of the year above 0°C.",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "gddlgd10": {
+   "definition": "Last day of the year above 10°C.",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "gddlgd5": {
+   "definition": "Last day of the year above 5°C.",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "gdgfgd10": {
+   "definition": "First day of the year above 10°C.",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "gdgfgd5": {
+   "definition": "First day of the year above 5°C.",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "gsl": {
+   "definition": "Length of the growing season (TREELIM).",
+   "source": "spec",
+   "spec_unit": "number of days"
+  },
+  "gsp": {
+   "definition": "Precipitation sum accumulated on all days during the growing season based on TREELIM (https://doi.org/10.1007/s00035-014-0124-0).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "gst": {
+   "definition": "Mean temperature of all growing season days based on TREELIM (https://doi.org/10.1007/s00035-014-0124-0).",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "hsd": {
+   "definition": null,
+   "quirk": "CHELSA publishes no definition or unit for this variable. Its header names it only (heavy_snowfall_days, statistic mean_of_annual_values over 30 years). It has float32 values with -9999 as nodata. Its thresholds and unit are unknown.",
+   "source": "header"
+  },
+  "hurs": {
+   "definition": "Near-surface relative humidity; all hurs data are reported as percentages.",
+   "source": "bioclimplus"
+  },
+  "hursmax": {
+   "source": "bioclimplus",
+   "summary_of": "hurs"
+  },
+  "hursmean": {
+   "source": "bioclimplus",
+   "summary_of": "hurs"
+  },
+  "hursmin": {
+   "source": "bioclimplus",
+   "summary_of": "hurs"
+  },
+  "hursrange": {
+   "source": "bioclimplus",
+   "summary_of": "hurs"
+  },
+  "kg0": {
+   "definition": "Köppen-Geiger climate classification: Köppen Geiger (Koeppen, W., Geiger, R. (1936): Handbuch der Klimatologie. Gebrüder Borntraeger, Berlin).",
+   "quirk": "Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.",
+   "source": "spec",
+   "spec_unit": "category"
+  },
+  "kg1": {
+   "definition": "Köppen-Geiger climate classification: Köppen Geiger without As/Aw differentiation (Koeppen & Geiger 1936).",
+   "quirk": "Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.",
+   "source": "spec",
+   "spec_unit": "category"
+  },
+  "kg2": {
+   "definition": "Köppen-Geiger climate classification: Köppen Geiger after Peel et al. 2007 (Peel, M. C., Finlayson, B. L., McMahon, T. A. (2007): Updated world map of the Koeppen-Geiger climate classification. Hydrology and Earth System Sciences Discussions, 4(2), 439-473).",
+   "quirk": "Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.",
+   "source": "spec",
+   "spec_unit": "category"
+  },
+  "kg3": {
+   "definition": "Köppen-Geiger climate classification: Wissmann 1939 (Wissmann, H. (1939): Die Klima- und Vegetationsgebiete Eurasiens. Z. Ges. Erdk. Berlin, p.81-92).",
+   "quirk": "Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.",
+   "source": "spec",
+   "spec_unit": "category"
+  },
+  "kg4": {
+   "definition": "Köppen-Geiger climate classification: Thornthwaite 1931 (Thornthwaite, C. W. (1931): The climates of North America: according to a new classification. Geographical Review, 21(4), 633-655).",
+   "quirk": "Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.",
+   "source": "spec",
+   "spec_unit": "category"
+  },
+  "kg5": {
+   "definition": "Köppen-Geiger climate classification: Troll-Pfaffen (Troll, C. & Paffen, K.H. (1964): Karte der Jahreszeitenklimate der Erde. Erdkunde 18, p5-28).",
+   "quirk": "Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.",
+   "source": "spec",
+   "spec_unit": "category"
+  },
+  "lgd": {
+   "definition": "Last day of the growing season according to TREELIM (https://doi.org/10.1007/s00035-014-0124-0).",
+   "source": "spec",
+   "spec_unit": "julian day"
+  },
+  "mds": {
+   "definition": null,
+   "quirk": "CHELSA publishes no definition or unit for this variable. Its header names it only (max_daily_snowfall, statistic mean_of_annual_values over 30 years). It has float32 values with -9999 as nodata. Its thresholds and unit are unknown.",
+   "source": "header"
+  },
+  "ngd0": {
+   "definition": "Number of days at which tas > 0°C.",
+   "source": "spec",
+   "spec_unit": "number of days"
+  },
+  "ngd10": {
+   "definition": "Number of days at which tas > 10°C.",
+   "source": "spec",
+   "spec_unit": "number of days"
+  },
+  "ngd5": {
+   "definition": "Number of days at which tas > 5°C.",
+   "source": "spec",
+   "spec_unit": "number of days"
+  },
+  "npp": {
+   "definition": "Net primary productivity, calculated based on the 'Miami model' (Lieth, H., 1972. Modelling the primary productivity of the earth. Nature and Resources, UNESCO, VIII, 2:5-10).",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "g C m-2 yr-1"
+  },
+  "pet": {
+   "definition": "Potential evapotranspiration, calculated with the Penman-Monteith equation (GeoTIFF note).",
+   "source": "bioclimplus"
+  },
+  "petmax": {
+   "source": "bioclimplus",
+   "summary_of": "pet"
+  },
+  "petmean": {
+   "source": "bioclimplus",
+   "summary_of": "pet"
+  },
+  "petmin": {
+   "source": "bioclimplus",
+   "summary_of": "pet"
+  },
+  "petrange": {
+   "source": "bioclimplus",
+   "summary_of": "pet"
+  },
+  "pr": {
+   "definition": "\"Amount\" means mass per unit area. \"Precipitation\" in the earth's atmosphere means precipitation of water in all phases.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "rsds": {
+   "definition": "Surface downwelling shortwave radiation.",
+   "source": "bioclimplus"
+  },
+  "rsdsmax": {
+   "source": "bioclimplus",
+   "summary_of": "rsds"
+  },
+  "rsdsmean": {
+   "source": "bioclimplus",
+   "summary_of": "rsds"
+  },
+  "rsdsmin": {
+   "source": "bioclimplus",
+   "summary_of": "rsds"
+  },
+  "rsdsrange": {
+   "source": "bioclimplus",
+   "summary_of": "rsds"
+  },
+  "scd": {
+   "definition": "Number of days with snowcover calculated using the snowpack model implementation from TREELIM (https://doi.org/10.1007/s00035-014-0124-0).",
+   "source": "spec",
+   "spec_unit": "count"
+  },
+  "sfcWind": {
+   "definition": "Near-surface wind speed.",
+   "source": "bioclimplus"
+  },
+  "sfcWindmax": {
+   "source": "bioclimplus",
+   "summary_of": "sfcWind"
+  },
+  "sfcWindmean": {
+   "source": "bioclimplus",
+   "summary_of": "sfcWind"
+  },
+  "sfcWindmin": {
+   "source": "bioclimplus",
+   "summary_of": "sfcWind"
+  },
+  "sfcWindrange": {
+   "source": "bioclimplus",
+   "summary_of": "sfcWind"
+  },
+  "sfd": {
+   "definition": null,
+   "quirk": "CHELSA publishes no definition or unit for this variable. Its header names it only (snowfall_days, statistic mean_of_annual_values over 30 years). It has float32 values with -9999 as nodata. Its thresholds and unit are unknown.",
+   "source": "header"
+  },
+  "swb": {
+   "definition": "Site water balance.",
+   "quirk": "The file's own metadata is a copy of bio01's (variable bio01, Mean Annual Near-Surface Air Temperature, °C). Do not trust it. The file is also a striped GeoTIFF with no overviews, not a COG.",
+   "source": "bioclimplus"
+  },
+  "swe": {
+   "definition": "Amount of liquid water if snow is melted.",
+   "source": "spec",
+   "spec_offset": 0,
+   "spec_scale": 0.1,
+   "spec_unit": "kg m-2"
+  },
+  "tas": {
+   "definition": "Daily mean air temperatures at 2 metres from hourly ERA5 data.",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "tasmax": {
+   "definition": "Daily maximum air temperatures at 2 metres from hourly ERA5 data.",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "tasmin": {
+   "definition": "Daily minimum air temperatures at 2 metres from hourly ERA5 data.",
+   "source": "spec",
+   "spec_offset": -273.15,
+   "spec_scale": 0.1,
+   "spec_unit": "°C"
+  },
+  "vpd": {
+   "definition": "Vapor pressure deficit.",
+   "source": "bioclimplus"
+  },
+  "vpdmax": {
+   "source": "bioclimplus",
+   "summary_of": "vpd"
+  },
+  "vpdmean": {
+   "source": "bioclimplus",
+   "summary_of": "vpd"
+  },
+  "vpdmin": {
+   "source": "bioclimplus",
+   "summary_of": "vpd"
+  },
+  "vpdrange": {
+   "source": "bioclimplus",
+   "summary_of": "vpd"
+  }
+ }
+}
