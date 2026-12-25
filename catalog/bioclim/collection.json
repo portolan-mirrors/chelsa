@@ -771,8 +771,8 @@
       ],
       "title": "Item index (stac-geoparquet)",
       "description": "Every item of this collection, one row per item. Query this rather than crawling the item JSON.",
-      "file:size": 36305,
-      "file:checksum": "d5011044c2040f2c11273edecb11feae9061e5"
+      "file:size": 36318,
+      "file:checksum": "d50110d535162738f543306851d82e573ee39a"
     },
     "overview-bio12": {
       "href": "./overview-bio12.tif",

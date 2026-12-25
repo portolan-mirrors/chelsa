@@ -496,9 +496,10 @@
  "kg0": {
   "colormap_name": "viridis",
   "rescale": [
-   1.0,
+   0.0,
    32.0
   ],
+  "basis": "full range of codes",
   "measured_on": [
    "CHELSA_kg0_1981-2010_V.2.1.tif"
   ]
@@ -506,9 +507,10 @@
  "kg1": {
   "colormap_name": "viridis",
   "rescale": [
-   1.0,
-   32.0
+   0.0,
+   33.0
   ],
+  "basis": "full range of codes",
   "measured_on": [
    "CHELSA_kg1_1981-2010_V.2.1.tif"
   ]
@@ -516,9 +518,10 @@
  "kg2": {
   "colormap_name": "viridis",
   "rescale": [
-   1.0,
-   32.0
+   0.0,
+   33.0
   ],
+  "basis": "full range of codes",
   "measured_on": [
    "CHELSA_kg2_1981-2010_V.2.1.tif"
   ]
@@ -527,8 +530,9 @@
   "colormap_name": "viridis",
   "rescale": [
    1.0,
-   23.0
+   22.0
   ],
+  "basis": "full range of codes",
   "measured_on": [
    "CHELSA_kg3_1981-2010_V.2.1.tif"
   ]
@@ -537,8 +541,9 @@
   "colormap_name": "viridis",
   "rescale": [
    1.0,
-   31.0
+   30.0
   ],
+  "basis": "full range of codes",
   "measured_on": [
    "CHELSA_kg4_1981-2010_V.2.1.tif"
   ]
@@ -547,8 +552,9 @@
   "colormap_name": "viridis",
   "rescale": [
    1.0,
-   38.0
+   40.0
   ],
+  "basis": "full range of codes",
   "measured_on": [
    "CHELSA_kg5_1981-2010_V.2.1.tif"
   ]

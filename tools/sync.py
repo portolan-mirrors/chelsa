@@ -178,6 +178,8 @@ def main() -> int:
     state = json.loads(STATE_FILE.read_text())
     documented = set(json.loads((ROOT / "tools" / "variables.json").read_text())["variables"])
     seen = {k.split("/")[3] for k in state["files"]}
+    renders_file = ROOT / "tools" / "renders.json"
+    rendered = set(json.loads(renders_file.read_text())) if renders_file.exists() else set()
     SUMMARY.parent.mkdir(parents=True, exist_ok=True)
     SUMMARY.write_text(json.dumps({
         "changed": changed,
@@ -186,6 +188,9 @@ def main() -> int:
         "deferred": summary["deferred"],
         "overviews_rebuilt": rebuild, "thumbnails_rendered": thumbs,
         "undocumented_variables": sorted(seen - documented),
+        # A new variable has no render until tools/render_ranges.py measures
+        # it; the build still publishes it, drawn by no ramp.
+        "unrendered_variables": sorted(seen - rendered),
     }, indent=1))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:

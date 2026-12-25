@@ -34,6 +34,7 @@ OUT = ROOT / "tools" / "renders.json"
 sys.path.insert(0, str(ROOT / "tools"))
 from upstream import HTTPS  # noqa: E402
 
+VARIABLES = ROOT / "tools" / "variables.json"
 PUBLISHED = "https://data.source.coop/portolan-mirrors/chelsa"
 
 # Variable family -> colormap. Only viridis, magma, ylgn and rdylgn are
@@ -90,10 +91,11 @@ def pick(state: dict, var: str) -> list[str]:
     return urls
 
 
-def measure(urls: list[str]) -> tuple[float, float, str, float | None]:
+def measure(urls: list[str], q=(2, 98)) -> tuple[float, float, str, float | None]:
     """(p2, p98, data type, fill) of the stored values over the files'
     coarsest overviews. fill is the data type's maximum when it fills part
-    of the grid without being the declared nodata (gsp's uint32 ocean)."""
+    of the grid without being the declared nodata (gsp's uint32 ocean).
+    q=(0, 100) gives the full range, for category codes."""
     import numpy as np
     import rasterio
     vals, fill, dtype = [], None, None
@@ -119,7 +121,7 @@ def measure(urls: list[str]) -> tuple[float, float, str, float | None]:
                 # land into values near 2^32: no physical value is that large.
                 valid &= a < 2 ** 31
         vals.append(a[valid])
-    lo, hi = np.percentile(np.concatenate(vals), [2, 98])
+    lo, hi = np.percentile(np.concatenate(vals), list(q))
     if hi <= lo:
         hi = lo + 1
     return float(lo), float(hi), dtype, fill
@@ -131,23 +133,31 @@ def main() -> int:
     variables = sorted({k.split("/")[3] for k in state["files"]})
     wanted = sys.argv[1:] or variables
     out = json.loads(OUT.read_text()) if OUT.exists() else {}
+    spec = json.loads(VARIABLES.read_text())["variables"]
     for var in wanted:
+        # Category codes (Koppen-Geiger) keep every code its own colour:
+        # their full range, not a percentile stretch that merges rare codes.
+        category = spec.get(var, {}).get("spec_unit") == "category"
+        q = (0, 100) if category else (2, 98)
         urls = pick(state, RANGE_FROM.get(var, var))
         if not urls:
             print(f"{var}: no COG to measure", file=sys.stderr)
             continue
-        lo, hi, dtype, fill = measure(urls)
+        lo, hi, dtype, fill = measure(urls, q)
         if var in RANGE_FROM:
             own, other = header(state, var), header(state, RANGE_FROM[var])
             k = (other.get("scale") or 1) / (own.get("scale") or 1)
             lo, hi, dtype = lo * k, hi * k, own["data_type"]
             _, _, _, fill = measure(pick(state, var))
         # Integer storage gets integer bounds.
-        if not dtype.startswith("float"):
+        if category:
+            lo, hi = float(int(lo)), float(int(hi))
+        elif not dtype.startswith("float"):
             lo, hi = float(int(lo)), float(int(hi) + 1)
         else:
             lo, hi = round(lo, 4), round(hi, 4)
         out[var] = {"colormap_name": ramp(var), "rescale": [lo, hi],
+                    "basis": "full range of codes" if category else "2nd to 98th percentile",
                     "measured_on": [u.split("/")[-1] for u in urls]}
         if fill is not None:
             out[var]["fill"] = fill

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The generated tree is complete: every collection has its stac-geoparquet
-index, one row per item, and every hashed file in the state is an asset.
+index, one row per item, every hashed file in the state is an asset, and
+every item has a default render, each render naming one of its assets.
 
 Run after tools/build_catalog.py (CI builds the tree from the published state
 first). Fails when a collection that has items has no items.parquet, when the
@@ -21,6 +22,7 @@ from build_catalog import CATALOG, STATE_FILE, parse_files  # noqa: E402
 
 REQUIRED = {"id", "stac_version", "assets", "bbox", "geometry", "collection", "links"}
 failures = []
+unrendered = set()
 state = json.loads(STATE_FILE.read_text())
 files = parse_files(state)
 root = json.loads((CATALOG / "catalog.json").read_text())
@@ -68,6 +70,14 @@ for href in children:
         item = json.loads(p.read_text())
         if item["id"] != p.stem:
             failures.append(f"{cid}: {p.name} holds the item {item['id']}")
+        # A browser draws these COGs only through a render: one per asset.
+        renders = item.get("properties", {}).get("renders", {})
+        if "default" not in renders:
+            unrendered.add(item["properties"].get("chelsa:variable", item["id"]))
+        for name, r in renders.items():
+            if len(r.get("assets", [])) != 1 or r["assets"][0] not in item["assets"]:
+                failures.append(f"{cid}: {item['id']} render {name} does not name one asset")
+                break
         for key, a in item["assets"].items():
             if "data" in a["roles"] and a["href"].startswith("https://zhc-c"):
                 found[a["href"]] = a.get("file:checksum")
@@ -84,6 +94,8 @@ for href in children:
             break
     print(f"ok  {cid}: {len(ids)} items, {len(expected)} files")
 
+if unrendered:
+    failures.append(f"no default render (rerun tools/render_ranges.py): {sorted(unrendered)[:10]}")
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))
     sys.exit(1)

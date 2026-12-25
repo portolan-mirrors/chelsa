@@ -466,10 +466,10 @@ def item_for(files: list[File], v: Variables, coll: str, depth: int,
         })
         if f0.member:
             props["chelsa:ensemble_member"] = f0.member
-    render = item_render(f0, v, [k for k in assets if k != "source"])
+    renders = item_renders(f0, v, [k for k in assets if k != "source"])
     exts = [PORTOLAN_SCHEMA, EXT["proj"], EXT["file"], EXT["raster"], EXT["alternate"]]
-    if render:
-        props["renders"] = {"default": render}
+    if renders:
+        props["renders"] = renders
         exts.append(EXT["render"])
     up = "../" * depth
     links = [
@@ -497,26 +497,36 @@ def item_for(files: list[File], v: Variables, coll: str, depth: int,
     }
 
 
-def item_render(f0: File, v: Variables, keys: list[str]) -> dict | None:
-    """The item's default render: the variable's ramp over the 2nd to 98th
-    percentile of its stored values (tools/renders.json). portolan-browser
-    draws a uint16 or float COG only through a render."""
+def item_renders(f0: File, v: Variables, keys: list[str]) -> dict | None:
+    """The item's renders: the variable's ramp over its measured range
+    (tools/renders.json), one single-band render per asset (a render's
+    `assets` are combined into one image, so twelve months in one render
+    would ask for a 12-band composite). `default` draws the July month, or
+    the only asset. portolan-browser draws a uint16 or float COG only
+    through a render."""
     r = v.renders.get(f0.var)
     if not r or not keys:
         return None
     lo, hi = r["rescale"]
-    out = {
-        "title": f"{v.long_name(f0.var)} ({r['colormap_name']}, 2nd to 98th percentile)",
-        "assets": sorted(keys),
-        "colormap_name": r["colormap_name"],
-        "rescale": [[lo, hi]],
-    }
+    basis = r.get("basis", "2nd to 98th percentile")
     # A data-type maximum that fills the grid in place of the declared nodata
     # (gsp) is what the render must leave transparent.
     nodata = r.get("fill", clean_number(f0.header.get("nodata")))
-    if nodata is not None:
-        out["nodata"] = clean_number(nodata)
-    return out
+
+    def one(key: str, label: str) -> dict:
+        out = {"title": f"{v.long_name(f0.var)}{label} ({r['colormap_name']}, {basis})",
+               "assets": [key], "colormap_name": r["colormap_name"], "rescale": [[lo, hi]]}
+        if nodata is not None:
+            out["nodata"] = clean_number(nodata)
+        return out
+
+    keys = sorted(keys)
+    if len(keys) == 1:
+        return {"default": one(keys[0], "")}
+    first = "month-07" if "month-07" in keys else keys[0]
+    renders = {"default": one(first, f", {first}")}
+    renders.update({k: one(k, f", {k}") for k in keys})
+    return renders
 
 
 def item_title(f: File, v: Variables) -> str:
