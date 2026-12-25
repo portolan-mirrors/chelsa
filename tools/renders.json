@@ -1,0 +1,904 @@
+{
+ "bio01": {
+  "colormap_name": "magma",
+  "rescale": [
+   2264.0,
+   3004.0
+  ],
+  "measured_on": [
+   "CHELSA_bio01_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio02": {
+  "colormap_name": "viridis",
+  "rescale": [
+   9.0,
+   137.0
+  ],
+  "measured_on": [
+   "CHELSA_bio02_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio03": {
+  "colormap_name": "viridis",
+  "rescale": [
+   83.0,
+   771.0
+  ],
+  "measured_on": [
+   "CHELSA_bio03_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio04": {
+  "colormap_name": "viridis",
+  "rescale": [
+   215.0,
+   15220.0
+  ],
+  "measured_on": [
+   "CHELSA_bio04_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio05": {
+  "colormap_name": "magma",
+  "rescale": [
+   2441.0,
+   3117.0
+  ],
+  "measured_on": [
+   "CHELSA_bio05_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio06": {
+  "colormap_name": "magma",
+  "rescale": [
+   2162.0,
+   2990.0
+  ],
+  "measured_on": [
+   "CHELSA_bio06_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio07": {
+  "colormap_name": "viridis",
+  "rescale": [
+   22.0,
+   502.0
+  ],
+  "measured_on": [
+   "CHELSA_bio07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio08": {
+  "colormap_name": "magma",
+  "rescale": [
+   2219.0,
+   3013.0
+  ],
+  "measured_on": [
+   "CHELSA_bio08_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio09": {
+  "colormap_name": "magma",
+  "rescale": [
+   2373.0,
+   3008.0
+  ],
+  "measured_on": [
+   "CHELSA_bio09_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio10": {
+  "colormap_name": "magma",
+  "rescale": [
+   2404.0,
+   3048.0
+  ],
+  "measured_on": [
+   "CHELSA_bio10_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio11": {
+  "colormap_name": "magma",
+  "rescale": [
+   2179.0,
+   2999.0
+  ],
+  "measured_on": [
+   "CHELSA_bio11_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio12": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   38.0,
+   3392.0
+  ],
+  "measured_on": [
+   "CHELSA_bio12_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio13": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   52.0,
+   4799.0
+  ],
+  "measured_on": [
+   "CHELSA_bio13_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio14": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   1.0,
+   1810.0
+  ],
+  "measured_on": [
+   "CHELSA_bio14_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio15": {
+  "colormap_name": "viridis",
+  "rescale": [
+   102.0,
+   1186.0
+  ],
+  "measured_on": [
+   "CHELSA_bio15_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio16": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   142.0,
+   12788.0
+  ],
+  "measured_on": [
+   "CHELSA_bio16_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio17": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   10.0,
+   6005.0
+  ],
+  "measured_on": [
+   "CHELSA_bio17_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio18": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   66.0,
+   9125.0
+  ],
+  "measured_on": [
+   "CHELSA_bio18_1981-2010_V.2.1.tif"
+  ]
+ },
+ "bio19": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   47.0,
+   9162.0
+  ],
+  "measured_on": [
+   "CHELSA_bio19_1981-2010_V.2.1.tif"
+  ]
+ },
+ "clt": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1014.0,
+   7662.0
+  ],
+  "measured_on": [
+   "CHELSA_clt_01_1981-2010_V.2.1.tif",
+   "CHELSA_clt_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cltmax": {
+  "colormap_name": "viridis",
+  "rescale": [
+   2268.0,
+   7921.0
+  ],
+  "measured_on": [
+   "CHELSA_cltmax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cltmean": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1445.0,
+   6885.0
+  ],
+  "measured_on": [
+   "CHELSA_cltmean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cltmin": {
+  "colormap_name": "viridis",
+  "rescale": [
+   435.0,
+   6081.0
+  ],
+  "measured_on": [
+   "CHELSA_cltmin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cltrange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   428.0,
+   4998.0
+  ],
+  "measured_on": [
+   "CHELSA_cltrange_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cmi": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   -2551.0,
+   2768.0
+  ],
+  "measured_on": [
+   "CHELSA_cmi_01_1981-2010_V.2.1.tif",
+   "CHELSA_cmi_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cmimax": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   -1409.0,
+   4336.0
+  ],
+  "measured_on": [
+   "CHELSA_cmimax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cmimean": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   -2037.0,
+   1805.0
+  ],
+  "measured_on": [
+   "CHELSA_cmimean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cmimin": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   -2794.0,
+   638.0
+  ],
+  "measured_on": [
+   "CHELSA_cmimin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "cmirange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   398.0,
+   4951.0
+  ],
+  "measured_on": [
+   "CHELSA_cmirange_1981-2010_V.2.1.tif"
+  ]
+ },
+ "esd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   0.019
+  ],
+  "measured_on": [
+   "CHELSA_esd_1981-2010_V.2.1.tif"
+  ]
+ },
+ "fcf": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   140.0
+  ],
+  "measured_on": [
+   "CHELSA_fcf_1981-2010_V.2.1.tif"
+  ]
+ },
+ "fgd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   229.0
+  ],
+  "measured_on": [
+   "CHELSA_fgd_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gdd0": {
+  "colormap_name": "viridis",
+  "rescale": [
+   69.0,
+   99409.0
+  ],
+  "measured_on": [
+   "CHELSA_gdd0_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gdd10": {
+  "colormap_name": "viridis",
+  "rescale": [
+   -19.0,
+   63209.0
+  ],
+  "measured_on": [
+   "CHELSA_gdd10_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gdd5": {
+  "colormap_name": "viridis",
+  "rescale": [
+   -19.0,
+   81307.0
+  ],
+  "measured_on": [
+   "CHELSA_gdd5_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gddlgd0": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   325.0
+  ],
+  "measured_on": [
+   "CHELSA_gddlgd0_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gddlgd10": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   316.0
+  ],
+  "measured_on": [
+   "CHELSA_gddlgd10_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gddlgd5": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   322.0
+  ],
+  "measured_on": [
+   "CHELSA_gddlgd5_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gdgfgd10": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   300.0
+  ],
+  "measured_on": [
+   "CHELSA_gdgfgd10_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gdgfgd5": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   233.0
+  ],
+  "measured_on": [
+   "CHELSA_gdgfgd5_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gsl": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   367.0
+  ],
+  "measured_on": [
+   "CHELSA_gsl_1981-2010_V.2.1.tif"
+  ]
+ },
+ "gsp": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   380.0,
+   33919.0
+  ],
+  "measured_on": [
+   "CHELSA_bio12_1981-2010_V.2.1.tif"
+  ],
+  "fill": 4294967295.0
+ },
+ "gst": {
+  "colormap_name": "magma",
+  "rescale": [
+   2740.0,
+   3006.0
+  ],
+  "measured_on": [
+   "CHELSA_gst_1981-2010_V.2.1.tif"
+  ]
+ },
+ "hsd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   10.8814
+  ],
+  "measured_on": [
+   "CHELSA_hsd_1981-2010_V.2.1.tif"
+  ]
+ },
+ "hurs": {
+  "colormap_name": "viridis",
+  "rescale": [
+   4240.0,
+   9286.0
+  ],
+  "measured_on": [
+   "CHELSA_hurs_01_1981-2010_V.2.1.tif",
+   "CHELSA_hurs_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "hursmax": {
+  "colormap_name": "viridis",
+  "rescale": [
+   5096.0,
+   9654.0
+  ],
+  "measured_on": [
+   "CHELSA_hursmax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "hursmean": {
+  "colormap_name": "viridis",
+  "rescale": [
+   4293.0,
+   8601.0
+  ],
+  "measured_on": [
+   "CHELSA_hursmean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "hursmin": {
+  "colormap_name": "viridis",
+  "rescale": [
+   3493.0,
+   7291.0
+  ],
+  "measured_on": [
+   "CHELSA_hursmin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "hursrange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   163.0,
+   3007.0
+  ],
+  "measured_on": [
+   "CHELSA_hursrange_1981-2010_V.2.1.tif"
+  ]
+ },
+ "kg0": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1.0,
+   32.0
+  ],
+  "measured_on": [
+   "CHELSA_kg0_1981-2010_V.2.1.tif"
+  ]
+ },
+ "kg1": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1.0,
+   32.0
+  ],
+  "measured_on": [
+   "CHELSA_kg1_1981-2010_V.2.1.tif"
+  ]
+ },
+ "kg2": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1.0,
+   32.0
+  ],
+  "measured_on": [
+   "CHELSA_kg2_1981-2010_V.2.1.tif"
+  ]
+ },
+ "kg3": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1.0,
+   23.0
+  ],
+  "measured_on": [
+   "CHELSA_kg3_1981-2010_V.2.1.tif"
+  ]
+ },
+ "kg4": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1.0,
+   31.0
+  ],
+  "measured_on": [
+   "CHELSA_kg4_1981-2010_V.2.1.tif"
+  ]
+ },
+ "kg5": {
+  "colormap_name": "viridis",
+  "rescale": [
+   1.0,
+   38.0
+  ],
+  "measured_on": [
+   "CHELSA_kg5_1981-2010_V.2.1.tif"
+  ]
+ },
+ "lgd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   314.0
+  ],
+  "measured_on": [
+   "CHELSA_lgd_1981-2010_V.2.1.tif"
+  ]
+ },
+ "mds": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   24.4784
+  ],
+  "measured_on": [
+   "CHELSA_mds_1981-2010_V.2.1.tif"
+  ]
+ },
+ "ngd0": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   366.0
+  ],
+  "measured_on": [
+   "CHELSA_ngd0_1981-2010_V.2.1.tif"
+  ]
+ },
+ "ngd10": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   366.0
+  ],
+  "measured_on": [
+   "CHELSA_ngd10_1981-2010_V.2.1.tif"
+  ]
+ },
+ "ngd5": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   366.0
+  ],
+  "measured_on": [
+   "CHELSA_ngd5_1981-2010_V.2.1.tif"
+  ]
+ },
+ "npp": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   31.0,
+   25685.0
+  ],
+  "measured_on": [
+   "CHELSA_npp_1981-2010_V.2.1.tif"
+  ]
+ },
+ "pet": {
+  "colormap_name": "viridis",
+  "rescale": [
+   54.0,
+   25766.0
+  ],
+  "measured_on": [
+   "CHELSA_pet_01_1981-2010_V.2.1.tif",
+   "CHELSA_pet_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "petmax": {
+  "colormap_name": "viridis",
+  "rescale": [
+   6007.0,
+   27992.0
+  ],
+  "measured_on": [
+   "CHELSA_petmax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "petmean": {
+  "colormap_name": "viridis",
+  "rescale": [
+   2058.0,
+   21531.0
+  ],
+  "measured_on": [
+   "CHELSA_petmean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "petmin": {
+  "colormap_name": "viridis",
+  "rescale": [
+   21.0,
+   18294.0
+  ],
+  "measured_on": [
+   "CHELSA_petmin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "petrange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   2434.0,
+   19123.0
+  ],
+  "measured_on": [
+   "CHELSA_petrange_1981-2010_V.2.1.tif"
+  ]
+ },
+ "pr": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   11.0,
+   3635.0
+  ],
+  "measured_on": [
+   "CHELSA_pr_01_1981-2010_V.2.1.tif",
+   "CHELSA_pr_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "rsds": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   337.0
+  ],
+  "measured_on": [
+   "CHELSA_rsds_01_1981-2010_V.2.1.tif",
+   "CHELSA_rsds_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "rsdsmax": {
+  "colormap_name": "viridis",
+  "rescale": [
+   170.0,
+   388.0
+  ],
+  "measured_on": [
+   "CHELSA_rsdsmax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "rsdsmean": {
+  "colormap_name": "viridis",
+  "rescale": [
+   69.0,
+   230.0
+  ],
+  "measured_on": [
+   "CHELSA_rsdsmean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "rsdsmin": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   196.0
+  ],
+  "measured_on": [
+   "CHELSA_rsdsmin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "rsdsrange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   35.0,
+   388.0
+  ],
+  "measured_on": [
+   "CHELSA_rsdsrange_1981-2010_V.2.1.tif"
+  ]
+ },
+ "scd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   366.0
+  ],
+  "measured_on": [
+   "CHELSA_scd_1981-2010_V.2.1.tif"
+  ]
+ },
+ "sfcWind": {
+  "colormap_name": "viridis",
+  "rescale": [
+   87.0,
+   1079.0
+  ],
+  "measured_on": [
+   "CHELSA_sfcWind_01_1981-2010_V.2.1.tif",
+   "CHELSA_sfcWind_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "sfcWindmax": {
+  "colormap_name": "viridis",
+  "rescale": [
+   102.0,
+   1229.0
+  ],
+  "measured_on": [
+   "CHELSA_sfcWindmax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "sfcWindmean": {
+  "colormap_name": "viridis",
+  "rescale": [
+   87.0,
+   1038.0
+  ],
+  "measured_on": [
+   "CHELSA_sfcWindmean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "sfcWindmin": {
+  "colormap_name": "viridis",
+  "rescale": [
+   76.0,
+   859.0
+  ],
+  "measured_on": [
+   "CHELSA_sfcWindmin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "sfcWindrange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   20.0,
+   496.0
+  ],
+  "measured_on": [
+   "CHELSA_sfcWindrange_1981-2010_V.2.1.tif"
+  ]
+ },
+ "sfd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   0.0,
+   155.0364
+  ],
+  "measured_on": [
+   "CHELSA_sfd_1981-2010_V.2.1.tif"
+  ]
+ },
+ "swb": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   -2423.0,
+   215.0
+  ],
+  "measured_on": [
+   "CHELSA_swb_1981-2010_V.2.1.tif"
+  ]
+ },
+ "swe": {
+  "colormap_name": "ylgn",
+  "rescale": [
+   0.0,
+   14809.0
+  ],
+  "measured_on": [
+   "CHELSA_swe_1981-2010_V.2.1.tif"
+  ]
+ },
+ "tas": {
+  "colormap_name": "magma",
+  "rescale": [
+   2212.0,
+   3015.0
+  ],
+  "measured_on": [
+   "CHELSA_tas_01_1981-2010_V.2.1.tif",
+   "CHELSA_tas_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "tasmax": {
+  "colormap_name": "magma",
+  "rescale": [
+   2238.0,
+   3066.0
+  ],
+  "measured_on": [
+   "CHELSA_tasmax_01_1981-2010_V.2.1.tif",
+   "CHELSA_tasmax_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "tasmin": {
+  "colormap_name": "magma",
+  "rescale": [
+   2197.0,
+   2996.0
+  ],
+  "measured_on": [
+   "CHELSA_tasmin_01_1981-2010_V.2.1.tif",
+   "CHELSA_tasmin_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "vpd": {
+  "colormap_name": "viridis",
+  "rescale": [
+   10.0,
+   19409.0
+  ],
+  "measured_on": [
+   "CHELSA_vpd_01_1981-2010_V.2.1.tif",
+   "CHELSA_vpd_07_1981-2010_V.2.1.tif"
+  ]
+ },
+ "vpdmax": {
+  "colormap_name": "viridis",
+  "rescale": [
+   138.0,
+   29437.0
+  ],
+  "measured_on": [
+   "CHELSA_vpdmax_1981-2010_V.2.1.tif"
+  ]
+ },
+ "vpdmean": {
+  "colormap_name": "viridis",
+  "rescale": [
+   33.0,
+   18680.0
+  ],
+  "measured_on": [
+   "CHELSA_vpdmean_1981-2010_V.2.1.tif"
+  ]
+ },
+ "vpdmin": {
+  "colormap_name": "viridis",
+  "rescale": [
+   3.0,
+   12756.0
+  ],
+  "measured_on": [
+   "CHELSA_vpdmin_1981-2010_V.2.1.tif"
+  ]
+ },
+ "vpdrange": {
+  "colormap_name": "viridis",
+  "rescale": [
+   134.0,
+   20581.0
+  ],
+  "measured_on": [
+   "CHELSA_vpdrange_1981-2010_V.2.1.tif"
+  ]
+ }
+}

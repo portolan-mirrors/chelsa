@@ -64,6 +64,7 @@ from the published state instead, with no hashing:
 | `tools/convert_cogs.py` | Makes a checked, lossless COG copy of a file that is not a COG upstream |
 | `tools/make_overview.py` | Builds the overview COGs that `tools/overviews.py` defines |
 | `tools/make_thumbnail.py` | Renders a collection's framed thumbnail over Esri World Light Gray |
+| `tools/render_ranges.py` | Measures each variable's 2nd-98th percentile and picks its ramp, into the committed `tools/renders.json`, from which every item gets a `default` render (a browser draws uint16 and float COGs only through one) |
 | `tools/build_catalog.py` | Writes every STAC object, index, README, agent guide and style |
 | `tools/sync.py` | Runs the above for what changed |
 | `tools/compare_published.py` | Compares every tracked catalog file with its published copy |

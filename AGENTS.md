@@ -52,7 +52,9 @@ renders the thumbnails. Nothing under `catalog/` is hand-written: edit the
 generator. Variable definitions, the specification's units and scale, and
 known quirks live in `tools/variables.json`, quoted from CHELSA's technical
 specification and Brun et al. (2022). The overview definitions (sources,
-bins, colours, thumbnail frames) live in `tools/overviews.py`. Item JSON,
+bins, colours, thumbnail frames) live in `tools/overviews.py`. Each item's
+`default` render (colormap and rescale) comes from `tools/renders.json`,
+which `tools/render_ranges.py` measures; rerun it when a variable is added. Item JSON,
 subcatalogs, `items.parquet`, `overview-*.tif` and `cog/` are git-ignored:
 they are built and published, never committed.
 

@@ -68,6 +68,7 @@ EXT = {
     "sci": "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
     "item_assets": "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
     "contacts": "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "render": "https://stac-extensions.github.io/render/v2.0.0/schema.json",
 }
 COG = "image/tiff; application=geotiff; profile=cloud-optimized"
 GEOTIFF = "image/tiff; application=geotiff"
@@ -300,6 +301,9 @@ class Variables:
         doc = json.loads((ROOT / "tools" / "variables.json").read_text())
         self.sources = doc["_sources"]
         self.notes = doc["variables"]
+        # Display ranges and ramps measured by tools/render_ranges.py.
+        path = ROOT / "tools" / "renders.json"
+        self.renders = json.loads(path.read_text()) if path.exists() else {}
         self.by_var: dict[str, list[File]] = defaultdict(list)
         for f in files:
             self.by_var[f.var].append(f)
@@ -462,6 +466,11 @@ def item_for(files: list[File], v: Variables, coll: str, depth: int,
         })
         if f0.member:
             props["chelsa:ensemble_member"] = f0.member
+    render = item_render(f0, v, [k for k in assets if k != "source"])
+    exts = [PORTOLAN_SCHEMA, EXT["proj"], EXT["file"], EXT["raster"], EXT["alternate"]]
+    if render:
+        props["renders"] = {"default": render}
+        exts.append(EXT["render"])
     up = "../" * depth
     links = [
         {"rel": "root", "href": up + "../catalog.json", "type": "application/json",
@@ -476,8 +485,7 @@ def item_for(files: list[File], v: Variables, coll: str, depth: int,
     return {
         "type": "Feature",
         "stac_version": "1.1.0",
-        "stac_extensions": [PORTOLAN_SCHEMA, EXT["proj"], EXT["file"], EXT["raster"],
-                            EXT["alternate"]],
+        "stac_extensions": exts,
         "id": f0.item_id,
         "collection": coll,
         "bbox": bbox,
@@ -487,6 +495,28 @@ def item_for(files: list[File], v: Variables, coll: str, depth: int,
         "links": links,
         "assets": assets,
     }
+
+
+def item_render(f0: File, v: Variables, keys: list[str]) -> dict | None:
+    """The item's default render: the variable's ramp over the 2nd to 98th
+    percentile of its stored values (tools/renders.json). portolan-browser
+    draws a uint16 or float COG only through a render."""
+    r = v.renders.get(f0.var)
+    if not r or not keys:
+        return None
+    lo, hi = r["rescale"]
+    out = {
+        "title": f"{v.long_name(f0.var)} ({r['colormap_name']}, 2nd to 98th percentile)",
+        "assets": sorted(keys),
+        "colormap_name": r["colormap_name"],
+        "rescale": [[lo, hi]],
+    }
+    # A data-type maximum that fills the grid in place of the declared nodata
+    # (gsp) is what the render must leave transparent.
+    nodata = r.get("fill", clean_number(f0.header.get("nodata")))
+    if nodata is not None:
+        out["nodata"] = clean_number(nodata)
+    return out
 
 
 def item_title(f: File, v: Variables) -> str:
