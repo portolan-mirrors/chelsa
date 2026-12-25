@@ -195,6 +195,7 @@ def main() -> int:
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             out.write(f"changed={'true' if changed else 'false'}\n")
+            out.write(f"unrendered={' '.join(sorted(seen - rendered))}\n")
     print(f"changed={changed} added={len(summary['added'])} changed_files="
           f"{len(summary['changed'])} removed={len(summary['removed'])} "
           f"deferred={len(summary['deferred'])} overviews={rebuild} thumbnails={thumbs}")
