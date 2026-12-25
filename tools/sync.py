@@ -198,6 +198,8 @@ def main() -> int:
     print(f"changed={changed} added={len(summary['added'])} changed_files="
           f"{len(summary['changed'])} removed={len(summary['removed'])} "
           f"deferred={len(summary['deferred'])} overviews={rebuild} thumbnails={thumbs}")
+    if seen - rendered:
+        print(f"unrendered variables (run tools/render_ranges.py): {sorted(seen - rendered)}")
     return 0
 
 

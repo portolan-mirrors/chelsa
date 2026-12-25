@@ -16,7 +16,9 @@ the 2nd and 98th percentiles of the stored values (raw, before raster:scale
 and raster:offset, which is what a render's rescale applies to), skipping
 nodata. An integer file whose data type's maximum fills part of the grid
 without being its declared nodata (gsp) records that value as `fill`, which
-the render treats as nodata. The ramp is chosen per variable family (RAMPS below); every name is
+the render treats as nodata. A category variable (Koppen-Geiger) records the
+full range of its codes instead: its 1981-2010 file read at full resolution
+joined with the coarsest overview of every projection. The ramp is chosen per variable family (RAMPS below); every name is
 one both portolan-browser and titiler know, since the browser falls back to
 viridis for a name it does not have. The file is committed: rerun this
 script when a variable is added, and review the diff.
@@ -127,6 +129,36 @@ def measure(urls: list[str], q=(2, 98)) -> tuple[float, float, str, float | None
     return float(lo), float(hi), dtype, fill
 
 
+def category_range(state: dict, var: str, urls: list[str]) -> tuple[float, float]:
+    """Smallest and largest code of a category variable: the 1981-2010 file
+    read whole at full resolution (about 20 MB), joined with the coarsest
+    overview of every other file of the variable (the cmip6 projections),
+    since the same rescale draws them all."""
+    import numpy as np
+    import rasterio
+    lo, hi = np.inf, -np.inf
+    with rasterio.open(f"/vsicurl/{urls[0]}") as src:
+        nodata = src.nodata
+        for _, win in src.block_windows(1):
+            a = src.read(1, window=win)
+            v = a[a != nodata] if nodata is not None else a.ravel()
+            if v.size:
+                lo, hi = min(lo, v.min()), max(hi, v.max())
+    others = sorted(k for k in state["files"] if k.split("/")[3] == var
+                    and state["files"][k].get("header", {}).get("layout") == "COG"
+                    and f"{HTTPS}/{k}" not in urls)
+    for k in others:
+        url = f"/vsicurl/{HTTPS}/{k}"
+        with rasterio.open(url) as src:
+            levels = len(src.overviews(1))
+        with rasterio.open(url, **({"overview_level": levels - 1} if levels else {})) as ov:
+            a = ov.read(1)
+        v = a[a != nodata] if nodata is not None else a.ravel()
+        if v.size:
+            lo, hi = min(lo, v.min()), max(hi, v.max())
+    return float(lo), float(hi)
+
+
 def main() -> int:
     os.environ.setdefault("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
     state = json.loads(STATE.read_text())
@@ -144,6 +176,8 @@ def main() -> int:
             print(f"{var}: no COG to measure", file=sys.stderr)
             continue
         lo, hi, dtype, fill = measure(urls, q)
+        if category:
+            lo, hi = category_range(state, var, urls)
         if var in RANGE_FROM:
             own, other = header(state, var), header(state, RANGE_FROM[var])
             k = (other.get("scale") or 1) / (own.get("scale") or 1)

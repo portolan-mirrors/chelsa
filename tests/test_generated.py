@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The generated tree is complete: every collection has its stac-geoparquet
 index, one row per item, every hashed file in the state is an asset, and
-every item has a default render, each render naming one of its assets.
+every item of a variable in tools/renders.json has a default render, each
+render naming one of its assets (a variable missing there only warns).
 
 Run after tools/build_catalog.py (CI builds the tree from the published state
 first). Fails when a collection that has items has no items.parquet, when the
@@ -23,6 +24,8 @@ from build_catalog import CATALOG, STATE_FILE, parse_files  # noqa: E402
 REQUIRED = {"id", "stac_version", "assets", "bbox", "geometry", "collection", "links"}
 failures = []
 unrendered = set()
+_renders = ROOT / "tools" / "renders.json"
+RENDERED = set(json.loads(_renders.read_text())) if _renders.exists() else set()
 state = json.loads(STATE_FILE.read_text())
 files = parse_files(state)
 root = json.loads((CATALOG / "catalog.json").read_text())
@@ -72,8 +75,12 @@ for href in children:
             failures.append(f"{cid}: {p.name} holds the item {item['id']}")
         # A browser draws these COGs only through a render: one per asset.
         renders = item.get("properties", {}).get("renders", {})
+        var = item["properties"].get("chelsa:variable", item["id"])
         if "default" not in renders:
-            unrendered.add(item["properties"].get("chelsa:variable", item["id"]))
+            if var in RENDERED:
+                failures.append(f"{cid}: {item['id']} lacks the default render of {var}")
+            else:
+                unrendered.add(var)
         for name, r in renders.items():
             if len(r.get("assets", [])) != 1 or r["assets"][0] not in item["assets"]:
                 failures.append(f"{cid}: {item['id']} render {name} does not name one asset")
@@ -95,7 +102,9 @@ for href in children:
     print(f"ok  {cid}: {len(ids)} items, {len(expected)} files")
 
 if unrendered:
-    failures.append(f"no default render (rerun tools/render_ranges.py): {sorted(unrendered)[:10]}")
+    # A new upstream variable must not hold back a weekly sync: it publishes
+    # undrawn, and the sync summary lists it under unrendered_variables.
+    print(f"WARN no renders.json entry (run tools/render_ranges.py): {sorted(unrendered)}")
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))
     sys.exit(1)
