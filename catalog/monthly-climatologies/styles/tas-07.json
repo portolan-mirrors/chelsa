@@ -1,0 +1,39 @@
+{
+  "version": 8,
+  "name": "Mean daily air temperature in July, 1981-2010",
+  "metadata": {
+    "portolan:description": "Mean daily air temperature in July, 1981-2010, from the collection's RGBA overview COG (°C, 10 classes from below -10 to 30 and above). No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "chelsa": {
+      "type": "raster",
+      "tileSize": 256,
+      "url": "cog://https://data.source.coop/portolan-mirrors/chelsa/monthly-climatologies/overview-tas-07.tif",
+      "attribution": "CHELSA V2.1, Karger et al. (CC0)"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "chelsa",
+      "type": "raster",
+      "source": "chelsa",
+      "paint": {
+        "raster-resampling": "nearest",
+        "raster-opacity": 0.9
+      }
+    }
+  ]
+}

@@ -100,8 +100,7 @@ def convert(key: str, meta: dict) -> dict:
             while chunk := resp.read(1 << 20):
                 digest.update(chunk)
                 fh.write(chunk)
-        if src.stat().st_size != meta["size"] or (meta.get("md5") and
-                                                  digest.hexdigest() != meta["md5"]):
+        if src.stat().st_size != meta["size"] or digest.hexdigest() != meta["md5"]:
             raise SystemExit(f"{key}: the download does not match the state's size and MD5")
         embed_statistics(src)
         subprocess.run(["gdal_translate", "-q", "-of", "COG", "-co", "COMPRESS=DEFLATE",
@@ -119,8 +118,8 @@ def convert(key: str, meta: dict) -> dict:
     with out.open("rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             data_md5.update(chunk)
-    return {"etag": meta["etag"], "path": target_for(key), "size": out.stat().st_size,
-            "md5": data_md5.hexdigest(), "recipe": RECIPE}
+    return {"etag": meta["etag"], "source_md5": meta["md5"], "path": target_for(key),
+            "size": out.stat().st_size, "md5": data_md5.hexdigest(), "recipe": RECIPE}
 
 
 def main() -> int:
@@ -135,8 +134,14 @@ def main() -> int:
     for key, meta in sorted(state["files"].items()):
         if not needs_conversion(meta):
             continue
+        if not meta.get("md5"):
+            # Not hashed yet (over the sync's budget): the source cannot be
+            # verified, and the build leaves the file out until it is.
+            print(f"{key}: no MD5 yet; converted after a later run hashes it")
+            continue
         rec = conv.get(key)
-        if rec and rec["etag"] == meta["etag"] and rec.get("recipe") == RECIPE:
+        if rec and rec["etag"] == meta["etag"] and rec.get("source_md5") == meta["md5"] \
+                and rec.get("recipe") == RECIPE:
             continue
         print(f"converting {key} ({meta['size'] / 1e6:.0f} MB)", flush=True)
         conv[key] = convert(key, meta)

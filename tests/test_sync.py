@@ -8,9 +8,13 @@ objects, and marks the catalog pending; an unchanged listing hashes nothing,
 reuses MD5s and headers and keeps `synced`; a replaced object is rehashed and
 loses its stale header; a removed object is reported and dropped; the hashing
 budget defers objects and a later run hashes them and marks a rebuild; a
-short listing is refused; an overview is stale when a source ETag or its
-definition changes; the preflight refuses a tree whose root is not CHELSA's;
-item ids and collections from keys.
+short listing is refused; a budget of 0 hashes nothing and an object larger
+than the budget is refused; an overview is stale when a source ETag or its
+definition changes, and the build refuses a stale record; a palette or frame
+change invalidates a digest; the overview arithmetic on synthetic arrays;
+unknown key layouts are state problems; the preflight refuses a foreign root
+and a converted COG whose bytes differ from its record; item ids and
+collections from keys.
 """
 import json
 import sys
@@ -146,6 +150,89 @@ f = build_catalog.File("chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_07_
                        {})
 check(f.collection == "monthly-climatologies" and f.asset_key == "month-07",
       "a monthly key parses to its month asset")
+
+# The hashing budget holds for the first object too, and 0 hashes nothing.
+LISTING.clear()
+for i in range(1200):
+    LISTING[key(i)] = {"size": 100, "etag": f"{i:032x}", "last_modified": "x"}
+LISTING[key(5000)] = {"size": 100, "etag": "b" * 32 + "-2", "last_modified": "x"}
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / "state.json"
+    HASHED.clear()
+    s = upstream.update_state(path, max_bytes=0)
+    check(not HASHED and s["deferred"] == [key(5000)], "a budget of 0 hashes nothing")
+    try:
+        upstream.update_state(path, max_bytes=50)
+        check(False, "an object larger than the whole budget is refused")
+    except SystemExit:
+        check(True, "an object larger than the whole budget is refused")
+
+# The overview arithmetic, on synthetic arrays.
+import numpy as np  # noqa: E402
+import make_overview  # noqa: E402
+
+ma = np.ma.masked_array
+d_val = {"op": "value", "convert": "K_to_C", "edges": [0, 10]}
+v = make_overview.values_for(d_val, [ma([273.15, 283.15, 300.0], mask=[0, 0, 1])])
+check(np.allclose(v.compressed(), [0, 10]) and v.mask[2], "K_to_C converts and keeps the mask")
+cls = make_overview.classify(ma([-1.0, 0.0, 9.99, 10.0, 5.0], mask=[0, 0, 0, 0, 1]), [0, 10])
+check(cls.tolist() == [1, 2, 2, 3, 0], "class edges: below, [e0, e1), e1 and above; masked is 0")
+d_chg = {"op": "change", "convert": "K_to_C", "edges": [1]}
+v = make_overview.values_for(d_chg, [ma([290.0]), ma([288.0])])
+check(np.allclose(v, [2.0]), "change is future minus baseline, in degrees")
+d_pct = {"op": "pct_change", "edges": [0]}
+v = make_overview.values_for(d_pct, [ma([150.0, 10.0]), ma([100.0, 0.0])])
+check(np.allclose(v[0], 50.0) and v.mask[1], "percent change; a zero baseline is masked")
+dd = overviews.DEFS[0]
+rgba = make_overview.colours(dd, np.array([[0, 1]], dtype="uint8"))
+first = overviews.classes(dd)[0]["color_hint"]
+check(rgba[:, 0, 0].tolist() == [0, 0, 0, 0] and rgba[3, 0, 1] == 255
+      and rgba[0, 0, 1] == int(first[:2], 16), "class 0 is transparent, class 1 its colour")
+
+# A palette or frame change invalidates the overview or thumbnail digest.
+dd2 = dict(dd, ramp="wet" if dd["ramp"] != "wet" else "thermal")
+check(overviews.definition_digest(dd2) != overviews.definition_digest(dd),
+      "a new palette changes the overview digest")
+check(overviews.thumbnail_digest(dict(dd, frame=(0, 0, 10, "x")), "m")
+      != overviews.thumbnail_digest(dd, "m"), "a new frame changes the thumbnail digest")
+
+# The build refuses an overview record from an older definition.
+st = {"files": {k: {"etag": "e1"} for k in dd["sources"]},
+      "overviews": {f"{dd['collection']}/{dd['name']}": {
+          "sources": {k: "e1" for k in dd["sources"]}, "definition": "old"}}}
+check(build_catalog.stale_overview_records(st) == [f"{dd['collection']}/{dd['name']}"],
+      "a stale overview record is reported to the build")
+
+# Unknown key layouts fail the state check instead of dropping out.
+check(build_catalog.key_problem("chelsa/global/bioclim/bio01/1981-2010/x/"
+                                "CHELSA_bio01_1981-2010_V.2.1.tif") is not None,
+      "an unknown layout is a state problem")
+check(build_catalog.key_problem("chelsa/global/climatologies/tas/1981-2010/"
+                                "CHELSA_tas_1981-2010_V.2.1.tif") is not None,
+      "a monthly file with no month is a state problem")
+check(build_catalog.key_problem("chelsa/global/bioclim/bio01/1981-2010/"
+                                "CHELSA_bio01_1981-2010_V.2.1.tif") is None,
+      "a known layout passes")
+
+# The preflight checks a local converted COG against its record.
+with tempfile.TemporaryDirectory() as tmp:
+    base, sd = Path(tmp) / "catalog", Path(tmp) / "state"
+    (base / "bioclim" / "cog").mkdir(parents=True)
+    sd.mkdir()
+    (base / "catalog.json").write_text(json.dumps({"id": "chelsa", "links": [
+        {"rel": "child", "href": "./bioclim/collection.json"}]}))
+    (base / "bioclim" / "collection.json").write_text(json.dumps({"id": "bioclim",
+                                                                   "assets": {}}))
+    cog = base / "bioclim" / "cog" / "x.tif"
+    cog.write_bytes(b"good")
+    import hashlib  # noqa: E402
+    rec = {"path": "bioclim/cog/x.tif", "size": 4, "md5": hashlib.md5(b"good").hexdigest()}
+    (sd / "upstream.json").write_text(json.dumps({"files": {}, "converted": {"k": rec}}))
+    check(not [p for p in preflight.problems(base, sd) if "cog/x.tif" in p],
+          "a converted COG that matches its record passes")
+    cog.write_bytes(b"evil")
+    check([p for p in preflight.problems(base, sd) if "cog/x.tif" in p] != [],
+          "a converted COG with other bytes is refused")
 
 if failures:
     sys.exit(f"{len(failures)} check(s) failed")

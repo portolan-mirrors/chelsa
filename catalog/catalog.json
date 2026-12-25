@@ -1,0 +1,84 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "chelsa",
+  "title": "CHELSA V2.1 climatologies",
+  "description": "A Portolan mirror of [CHELSA V2.1](https://www.envidat.ch/dataset/chelsa-climatologies) from WSL: global 30 arc second (about 1 km) monthly climatologies and bioclimatic variables for 1981-2010, and CMIP6 projections to 2100. The GeoTIFFs are linked in place. Read the [agent guide](AGENTS.md) before you query.",
+  "updated": "2026-12-24T23:04:34Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 climatologies"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/chelsa/catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Catalog README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Catalog agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./monthly-climatologies/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 monthly climatologies (observed)"
+    },
+    {
+      "rel": "child",
+      "href": "./bioclim/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 bioclimatic and derived variables (observed)"
+    },
+    {
+      "rel": "child",
+      "href": "./cmip6/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 CMIP6 futures (ISIMIP3b, 2011-2100)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/chelsa/catalog.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/chelsa",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/chelsa/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/chelsa",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    },
+    {
+      "rel": "icon",
+      "href": "./_assets/logo.png",
+      "type": "image/png",
+      "title": "Portolan Mirrors logo (the host's)"
+    }
+  ]
+}

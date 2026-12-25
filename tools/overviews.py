@@ -157,10 +157,29 @@ def classes(d: dict) -> list[dict]:
     return out
 
 
+# Bump when tools/make_overview.py or tools/make_thumbnail.py changes how
+# pixels are computed or drawn.
+OVERVIEW_RECIPE = 2
+THUMBNAIL_RECIPE = 1
+
+
 def definition_digest(d: dict) -> str:
-    """A digest of everything that shapes an overview's pixels."""
+    """A digest of everything that shapes an overview's pixels: sources, the
+    computation, the bins, the resolved colours, the grid and the recipe."""
     import hashlib
     import json
-    keys = ("sources", "op", "convert", "edges", "ramp")
-    blob = json.dumps({k: d.get(k) for k in keys}, sort_keys=True)
+    keys = ("sources", "op", "convert", "edges")
+    blob = json.dumps({**{k: d.get(k) for k in keys}, "palette": palette(d),
+                       "north": NORTH[d["collection"]], "recipe": OVERVIEW_RECIPE},
+                      sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def thumbnail_digest(d: dict, overview_md5: str) -> str:
+    """A digest of what a collection thumbnail is drawn from: the default
+    overview's bytes, its frame and the renderer."""
+    import hashlib
+    import json
+    blob = json.dumps({"name": d["name"], "overview": overview_md5, "frame": d["frame"],
+                       "recipe": THUMBNAIL_RECIPE}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]

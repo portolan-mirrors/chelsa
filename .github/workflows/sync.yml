@@ -87,6 +87,30 @@ jobs:
           CI_LIGHT: "1"
         run: python tests/run_all.py
 
+      # A sync publishes only a rebuild of the current main: a dispatch from
+      # another branch, a rerun of an old run, or a generator change merged
+      # during a long sync stops here, before any upload. The commit job
+      # repeats the check for changes that land after this point.
+      - name: Check the run still builds the current main
+        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        env:
+          SYNC_SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "a publishing sync runs from main only (this run: $REF)"
+            exit 1
+          fi
+          git fetch --quiet --depth=50 origin main
+          changed=$(git diff --name-only "$SYNC_SHA" FETCH_HEAD -- catalog tools requirements.txt)
+          if [ -n "$changed" ]; then
+            echo "main changed these since $SYNC_SHA:"
+            echo "$changed"
+            echo "run this workflow with force from the current main"
+            exit 1
+          fi
+
       - name: Assume the Source Cooperative write role
         if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4

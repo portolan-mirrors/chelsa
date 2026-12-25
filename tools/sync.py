@@ -50,15 +50,32 @@ PY = sys.executable
 
 def stale_overviews(state: dict, force: bool) -> list[str]:
     """Overviews to rebuild: missing, a source changed, or a new definition."""
+    stale = set(build_catalog.stale_overview_records(state))
     out = []
     for d in overviews.DEFS:
         ident = f"{d['collection']}/{d['name']}"
-        rec = state.get("overviews", {}).get(ident)
-        sources = {k: state["files"].get(k, {}).get("etag") for k in d["sources"]}
-        if force or not rec or rec.get("sources") != sources \
-                or rec.get("definition") != overviews.definition_digest(d):
+        if force or ident in stale or ident not in state.get("overviews", {}):
             out.append(ident)
     return out
+
+
+def stale_thumbnails(state: dict, force: bool) -> list[str]:
+    """Collections whose thumbnail was not rendered from the current default
+    overview, frame and renderer."""
+    out = []
+    for coll in sorted({d["collection"] for d in overviews.DEFS}):
+        d = next(x for x in overviews.for_collection(coll) if x["default"])
+        rec = state.get("overviews", {}).get(f"{coll}/{d['name']}")
+        want = overviews.thumbnail_digest(d, rec["md5"]) if rec else None
+        if force or state.get("thumbnails", {}).get(coll) != want:
+            out.append(coll)
+    return out
+
+
+def mark_pending(pending: set) -> None:
+    state = json.loads(STATE_FILE.read_text())
+    state["pending"] = sorted(pending)
+    upstream.write_json(STATE_FILE, state)
 
 
 def main() -> int:
@@ -82,28 +99,39 @@ def main() -> int:
     if args.force:
         pending.add("catalog")
 
-    if any(upstream_meta.get("header", {}).get("layout") != "COG"
-           for upstream_meta in state["files"].values()):
-        subprocess.run([PY, str(ROOT / "tools" / "convert_cogs.py"), "--state", str(STATE_FILE)], check=True)
+    # Every derivative step marks the rebuild pending before it starts, so a
+    # failure part way leaves the next run (or a local retry) a rebuild to do.
+    before = state.get("converted", {})
+    if any(m.get("header", {}).get("layout") != "COG" for m in state["files"].values()):
+        mark_pending(pending | {"catalog"})
+        subprocess.run([PY, str(ROOT / "tools" / "convert_cogs.py"), "--state",
+                        str(STATE_FILE)], check=True)
+        if json.loads(STATE_FILE.read_text()).get("converted", {}) != before:
+            pending.add("catalog")
+        mark_pending(pending)
 
     rebuild = stale_overviews(json.loads(STATE_FILE.read_text()), args.force)
     if rebuild:
-        subprocess.run([PY, str(ROOT / "tools" / "make_overview.py"), "--state", str(STATE_FILE),
-                        "--only", *rebuild],
-                       check=True)
         pending.add("catalog")
-        for ident in rebuild:
-            coll, name = ident.split("/")
-            d = next(x for x in overviews.for_collection(coll) if x["name"] == name)
-            if d["default"]:
-                subprocess.run([PY, str(ROOT / "tools" / "make_thumbnail.py"),
-                                str(build_catalog.CATALOG / coll)], check=True)
+        mark_pending(pending)
+        subprocess.run([PY, str(ROOT / "tools" / "make_overview.py"), "--state",
+                        str(STATE_FILE), "--only", *rebuild], check=True)
+    thumbs = stale_thumbnails(json.loads(STATE_FILE.read_text()), args.force)
+    for coll in thumbs:
+        pending.add("catalog")
+        mark_pending(pending)
+        subprocess.run([PY, str(ROOT / "tools" / "make_thumbnail.py"),
+                        str(build_catalog.CATALOG / coll)], check=True)
+        # Recorded only after the render succeeded.
+        state = json.loads(STATE_FILE.read_text())
+        d = next(x for x in overviews.for_collection(coll) if x["default"])
+        rec = state["overviews"][f"{coll}/{d['name']}"]
+        state.setdefault("thumbnails", {})[coll] = overviews.thumbnail_digest(d, rec["md5"])
+        upstream.write_json(STATE_FILE, state)
 
     changed = bool(pending)
     if changed:
-        state = json.loads(STATE_FILE.read_text())
-        state["pending"] = sorted(pending)
-        upstream.write_json(STATE_FILE, state)
+        mark_pending(pending)
         build_catalog.build()
         state = json.loads(STATE_FILE.read_text())
         state.pop("pending", None)
@@ -118,7 +146,7 @@ def main() -> int:
         "added": summary["added"], "changed_files": summary["changed"],
         "removed": summary["removed"], "headers_read": headers,
         "deferred": summary["deferred"],
-        "overviews_rebuilt": rebuild,
+        "overviews_rebuilt": rebuild, "thumbnails_rendered": thumbs,
         "undocumented_variables": sorted(seen - documented),
     }, indent=1))
     if os.environ.get("GITHUB_OUTPUT"):
@@ -126,7 +154,7 @@ def main() -> int:
             out.write(f"changed={'true' if changed else 'false'}\n")
     print(f"changed={changed} added={len(summary['added'])} changed_files="
           f"{len(summary['changed'])} removed={len(summary['removed'])} "
-          f"deferred={len(summary['deferred'])} overviews={rebuild}")
+          f"deferred={len(summary['deferred'])} overviews={rebuild} thumbnails={thumbs}")
     return 0
 
 

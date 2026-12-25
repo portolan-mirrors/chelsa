@@ -171,6 +171,9 @@ def collect_uploads(config: dict[str, str], root: Path = ROOT) -> list[Upload]:
         sys.exit(f"publish_dir does not exist: {base}")
     uploads = []
     for path in sorted(base.rglob("*")):
+        # A symlink could point outside publish_dir; is_file() would follow it.
+        if path.is_symlink():
+            sys.exit(f"refusing to publish a symlink: {path}")
         if not path.is_file():
             continue
         rel = path.relative_to(base)
@@ -189,10 +192,18 @@ def md5(path: Path) -> str:
     return digest.hexdigest()
 
 
-def is_unchanged(upload: Upload, index: dict[str, tuple[int, str]]) -> bool:
+def is_multipart(etag: str) -> bool:
+    return "-" in etag.strip('"')
+
+
+def is_unchanged(upload: Upload, index: dict[str, tuple[int, str]],
+                 remote_md5: str | None = None) -> bool:
     """True when the object already matches the local bytes.
 
-    A compound (multipart) ETag is not an MD5, so those compare on size alone.
+    A compound (multipart) ETag is not an MD5. Every upload records its MD5
+    in the object's ``md5`` metadata, so a multipart object compares on that
+    (``remote_md5``, from a HEAD). One without it counts as changed: a
+    same-length replacement must never be skipped.
     """
     entry = index.get(upload.key)
     if entry is None:
@@ -200,10 +211,26 @@ def is_unchanged(upload: Upload, index: dict[str, tuple[int, str]]) -> bool:
     size, etag = entry
     if size != upload.local.stat().st_size:
         return False
-    etag = etag.strip('"')
-    if "-" in etag:
-        return True
-    return etag == md5(upload.local)
+    if is_multipart(etag):
+        return remote_md5 is not None and remote_md5 == md5(upload.local)
+    return etag.strip('"') == md5(upload.local)
+
+
+def remote_md5s(uploads: list[Upload], index: dict[str, tuple[int, str]],
+                config: dict[str, str]) -> dict[str, str]:
+    """The recorded ``md5`` metadata of each same-size multipart object."""
+    keys = [u.key for u in uploads if u.key in index and is_multipart(index[u.key][1])
+            and index[u.key][0] == u.local.stat().st_size]
+    if not keys:
+        return {}
+    bucket, _ = split_s3_uri(config["write_prefix"])
+    client = s3_client(aws_session(config), config)
+    out = {}
+    for key in keys:
+        meta = client.head_object(Bucket=bucket, Key=key).get("Metadata", {})
+        if meta.get("md5"):
+            out[key] = meta["md5"]
+    return out
 
 
 def aws_session(config: dict[str, str]):
@@ -371,7 +398,8 @@ def upload_all(session, bucket: str, uploads: list[Upload], config: dict[str, st
         # replaces rather than appends.
         import time
 
-        extra = {"ExtraArgs": {"ContentType": upload.content_type}}
+        extra = {"ExtraArgs": {"ContentType": upload.content_type,
+                               "Metadata": {"md5": md5(upload.local)}}}
         if xfer is not None:
             extra["Config"] = xfer
         for attempt in range(1, UPLOAD_ATTEMPTS + 1):
@@ -475,7 +503,9 @@ def main() -> int:
         return 1
 
     index = {} if args.force else remote_index(bucket, prefix, config)
-    changed = [u for u in uploads if args.force or not is_unchanged(u, index)]
+    multipart = {} if args.force else remote_md5s(uploads, index, config)
+    changed = [u for u in uploads
+               if args.force or not is_unchanged(u, index, multipart.get(u.key))]
 
     print(f"publish_dir: {config['publish_dir']}/")
     print(f"target:      s3://{bucket}/{prefix}")

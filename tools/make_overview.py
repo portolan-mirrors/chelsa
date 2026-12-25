@@ -102,35 +102,50 @@ def classify(values: np.ma.MaskedArray, edges: list[float]) -> np.ndarray:
     return cls
 
 
+def values_for(d: dict, sources: list[np.ma.MaskedArray]) -> np.ma.MaskedArray:
+    """The physical values an overview shows, from its sources in order.
+
+    ``change`` is the first source minus the second (future minus baseline),
+    ``pct_change`` the same relative to the second, masked where the baseline
+    is 0. ``K_to_C`` converts every source, so a change stays the same in
+    kelvin and degrees Celsius.
+    """
+    if d.get("convert") == "K_to_C":
+        sources = [src - 273.15 for src in sources]
+    first = sources[0]
+    if d["op"] == "value":
+        return first
+    if d["op"] == "change":
+        return first - sources[1]
+    if d["op"] == "pct_change":
+        base = np.ma.masked_where(sources[1].filled(0) == 0, sources[1])
+        return (first - base) / base * 100
+    raise SystemExit(f"unknown op {d['op']}")
+
+
+def colours(d: dict, cls: np.ndarray) -> np.ndarray:
+    """RGBA bands (4, H, W) for classed cells: 0 is transparent."""
+    lut = np.zeros((256, 4), np.uint8)
+    for c in overviews.classes(d):
+        if c["value"]:
+            hx = c["color_hint"]
+            lut[c["value"]] = (int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16), 255)
+    return lut[cls].transpose(2, 0, 1)
+
+
 def build(d: dict, out: Path) -> dict:
     arrays = [read_physical(k, overviews.NORTH[d["collection"]]) for k in d["sources"]]
     first, transform = arrays[0]
     for other, t in arrays[1:]:
         if other.shape != first.shape or not t.almost_equals(transform):
             raise SystemExit(f"{d['name']}: the sources are not on one grid")
-    if d.get("convert") == "K_to_C":
-        first = first - 273.15
-    if d["op"] == "value":
-        values = first
-    elif d["op"] == "change":
-        values = first - arrays[1][0]
-    elif d["op"] == "pct_change":
-        base = arrays[1][0]
-        base = np.ma.masked_where(base.filled(0) == 0, base)
-        values = (first - base) / base * 100
-    else:
-        raise SystemExit(f"unknown op {d['op']}")
+    values = values_for(d, [a for a, _ in arrays])
     cls = classify(values, d["edges"])
     cls[~land_mask(transform, *cls.shape)] = 0
     valid = cls > 0
     if valid.mean() < 0.1:
         raise SystemExit(f"{d['name']}: only {valid.mean():.1%} of the overview has data")
-    lut = np.zeros((256, 4), np.uint8)
-    for c in overviews.classes(d):
-        if c["value"]:
-            hx = c["color_hint"]
-            lut[c["value"]] = (int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16), 255)
-    rgba = lut[cls].transpose(2, 0, 1)
+    rgba = colours(d, cls)
     h, w = cls.shape
     with tempfile.TemporaryDirectory() as tmp:
         mem = Path(tmp) / "plain.tif"

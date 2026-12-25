@@ -139,7 +139,22 @@ with tempfile.TemporaryDirectory() as tmp:
     check(not is_unchanged(upload, {"other": (5, digest)}), "key mismatch")
     check(not is_unchanged(upload, {"k": (5, "0" * 32)}), "etag differs")
     check(not is_unchanged(upload, {"k": (9, digest)}), "size differs")
-    check(is_unchanged(upload, {"k": (5, "abc-2")}), "multipart: size only")
+    check(not is_unchanged(upload, {"k": (5, "abc-2")}),
+          "multipart without recorded md5: changed")
+    check(is_unchanged(upload, {"k": (5, "abc-2")}, digest),
+          "multipart with the same recorded md5: unchanged")
+    check(not is_unchanged(upload, {"k": (5, "abc-2")}, "0" * 32),
+          "multipart, same length, other bytes: changed")
+    link_root = Path(tmp) / "linked"
+    write(link_root / "catalog/catalog.json")
+    outside = write(Path(tmp) / "secret.txt", "secret")
+    (link_root / "catalog/leak.json").symlink_to(outside)
+    try:
+        collect_uploads({"write_prefix": "s3://b/p", "public_base": "https://x/p",
+                         "publish_dir": "catalog"}, link_root)
+        check(False, "a symlink under publish_dir is refused")
+    except SystemExit:
+        check(True, "a symlink under publish_dir is refused")
 
 # --- the sentinel guard ------------------------------------------------
 check(

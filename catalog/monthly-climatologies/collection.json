@@ -1,0 +1,587 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
+  ],
+  "id": "monthly-climatologies",
+  "title": "CHELSA V2.1 monthly climatologies (observed)",
+  "description": "Long-term monthly means for 1981-2010 from CHELSA V2.1: one map per calendar month of temperature (mean, minimum, maximum), precipitation, cloud cover, climate moisture index, relative humidity, potential evapotranspiration, shortwave radiation, wind speed and vapour pressure deficit, downscaled from ERA5 to 30 arc seconds (about 1 km). Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query: the stored integers need the scale and offset on each asset.",
+  "keywords": [
+    "climate",
+    "climatology",
+    "CHELSA",
+    "WSL",
+    "downscaling",
+    "1 km",
+    "30 arc seconds",
+    "global",
+    "temperature",
+    "precipitation",
+    "ERA5",
+    "monthly",
+    "1981-2010"
+  ],
+  "license": "CC0-1.0",
+  "providers": [
+    {
+      "name": "Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.chelsa-climate.org/",
+      "description": "Produces CHELSA (Karger et al.), publishes it under CC0 on EnviDat, and serves the GeoTIFFs from the chelsa02 bucket on the SWITCH object store."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/chelsa",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay in WSL's bucket."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          89.999928
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1981-01-01T00:00:00Z",
+          "2010-12-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T23:04:34Z",
+  "chelsa:source_updated": "2026-10-27T15:35:45Z",
+  "sci:doi": "10.16904/envidat.228.v2.1",
+  "sci:citation": "Karger, D.N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, H.P. & Kessler, M. (2021) Climatologies at high resolution for the earth's land surface areas. EnviDat. https://doi.org/10.16904/envidat.228.v2.1",
+  "sci:publications": [
+    {
+      "doi": "10.1038/sdata.2017.122",
+      "citation": "Karger, D.N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, H.P. & Kessler, M. (2017) Climatologies at high resolution for the earth's land surface areas. Scientific Data 4, 170122. https://doi.org/10.1038/sdata.2017.122"
+    },
+    {
+      "doi": "10.5194/essd-14-5573-2022",
+      "citation": "Brun, P., Zimmermann, N. E., Hari, C., Pellissier, L., & Karger, D. N. (2022) Global climate-related predictors at kilometer resolution for the past and future. Earth System Science Data 14(12), 5573-5603. https://doi.org/10.5194/essd-14-5573-2022"
+    }
+  ],
+  "summaries": {
+    "chelsa:variable": [
+      "clt",
+      "cmi",
+      "hurs",
+      "pet",
+      "pr",
+      "rsds",
+      "sfcWind",
+      "tas",
+      "tasmax",
+      "tasmin",
+      "vpd"
+    ],
+    "chelsa:period": [
+      "1981-2010"
+    ],
+    "proj:code": [
+      "EPSG:4326"
+    ]
+  },
+  "item_assets": {
+    "month-01": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for January"
+    },
+    "month-02": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for February"
+    },
+    "month-03": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for March"
+    },
+    "month-04": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for April"
+    },
+    "month-05": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for May"
+    },
+    "month-06": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for June"
+    },
+    "month-07": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for July"
+    },
+    "month-08": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for August"
+    },
+    "month-09": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for September"
+    },
+    "month-10": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for October"
+    },
+    "month-11": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for November"
+    },
+    "month-12": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Climatology for December"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 climatologies"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 climatologies"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "type": "text/html",
+      "title": "CC0 1.0 Universal"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.envidat.ch/dataset/chelsa-climatologies",
+      "type": "text/html",
+      "title": "CHELSA climatologies on EnviDat (WSL)"
+    },
+    {
+      "rel": "via",
+      "href": "https://envicloud.wsl.ch/#/?bucket=https://zhc-c.s3.cloud.switch.ch/chelsa02&prefix=chelsa/global/climatologies/",
+      "type": "text/html",
+      "title": "The source folder in WSL's EnviCloud browser"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.16904/envidat.228.v2.1",
+      "type": "text/html",
+      "title": "CHELSA V2.1 dataset DOI (EnviDat)"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://www.envidat.ch/dataset/2adb0c83-4653-4337-af28-f75c63ab7c74/resource/61fff0a7-6abb-45f7-a5f6-48f6e2c24851/download/chelsa_file_specification.pdf",
+      "type": "application/pdf",
+      "title": "CHELSA V2.1 technical specification (PDF, document version 1.2): variable names, units, scale and offset, grid and file naming"
+    },
+    {
+      "rel": "item",
+      "href": "./clt-1981-2010/clt-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Total Cloud Cover Percentage (clt), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./cmi-1981-2010/cmi-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Monthly Climate Moisture Index (cmi), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./hurs-1981-2010/hurs-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Near-Surface Relative Humidity (hurs), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./pet-1981-2010/pet-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Monthly Potential Evapotranspiration (pet), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./pr-1981-2010/pr-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Precipitation (pr), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./rsds-1981-2010/rsds-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Surface Downwelling Shortwave Flux in Air (rsds), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./sfcWind-1981-2010/sfcWind-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Near-Surface Wind Speed (sfcWind), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./tas-1981-2010/tas-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Daily Mean Near-Surface Air Temperature (tas), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./tasmax-1981-2010/tasmax-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Daily Maximum Near-Surface Air Temperature (tasmax), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./tasmin-1981-2010/tasmin-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Daily Minimum Near-Surface Air Temperature (tasmin), 1981-2010"
+    },
+    {
+      "rel": "item",
+      "href": "./vpd-1981-2010/vpd-1981-2010.json",
+      "type": "application/geo+json",
+      "title": "Vapor Pressure Deficit (vpd), 1981-2010"
+    },
+    {
+      "rel": "related",
+      "href": "../bioclim/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 bioclimatic and derived variables (observed)"
+    },
+    {
+      "rel": "related",
+      "href": "../cmip6/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 CMIP6 futures (ISIMIP3b, 2011-2100)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/chelsa/monthly-climatologies/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/chelsa",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/chelsa/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/chelsa",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (stac-geoparquet)",
+      "description": "Every item of this collection, one row per item. Query this rather than crawling the item JSON.",
+      "file:size": 127504,
+      "file:checksum": "d50110ed49ef24a2e37935c64696c65df974ae"
+    },
+    "overview-tas-07": {
+      "href": "./overview-tas-07.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: Mean daily air temperature in July, 1981-2010",
+      "description": "CHELSA's July tas climatology (stored in kelvin), shown in degrees Celsius (kelvin minus 273.15). Read from CHELSA's own internal overviews at 1/15 degree, classed and coloured (°C, 10 classes from below -10 to 30 and above; land only, transparent elsewhere) and stored as an 8-bit RGBA COG for maps. It is a picture of the data: read values from the linked items. Built by `tools/make_overview.py`.",
+      "file:size": 788759,
+      "file:checksum": "d50110f5647437c9b7577391944b7f21d88027",
+      "start_datetime": "1981-01-01T00:00:00Z",
+      "end_datetime": "2010-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2700,
+        5400
+      ],
+      "proj:transform": [
+        0.06666666666666667,
+        0,
+        -180.0,
+        0,
+        -0.06666666666666667,
+        90.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "chelsa:legend": [
+        {
+          "color": "#313695",
+          "label": "below -10 °C"
+        },
+        {
+          "color": "#4A7BB7",
+          "label": "-10 to 0 °C"
+        },
+        {
+          "color": "#80B7D6",
+          "label": "0 to 5 °C"
+        },
+        {
+          "color": "#BDE2EE",
+          "label": "5 to 10 °C"
+        },
+        {
+          "color": "#EEF8DF",
+          "label": "10 to 14 °C"
+        },
+        {
+          "color": "#FEEEA5",
+          "label": "14 to 18 °C"
+        },
+        {
+          "color": "#FDBF71",
+          "label": "18 to 22 °C"
+        },
+        {
+          "color": "#F67B4A",
+          "label": "22 to 26 °C"
+        },
+        {
+          "color": "#DA372A",
+          "label": "26 to 30 °C"
+        },
+        {
+          "color": "#A50026",
+          "label": "30 °C and above"
+        }
+      ],
+      "chelsa:overview_sources": {
+        "chelsa/global/climatologies/tas/1981-2010/CHELSA_tas_07_1981-2010_V.2.1.tif": "bbc5c7340aeaa425a248516d77001433"
+      }
+    },
+    "overview-pr-07": {
+      "href": "./overview-pr-07.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: Precipitation in July, 1981-2010",
+      "description": "CHELSA's July pr climatology, in kg m-2 per month (mm). Read from CHELSA's own internal overviews at 1/15 degree, classed and coloured (mm per month, 9 classes from below 5 to 800 and above; land only, transparent elsewhere) and stored as an 8-bit RGBA COG for maps. It is a picture of the data: read values from the linked items. Built by `tools/make_overview.py`.",
+      "file:size": 764692,
+      "file:checksum": "d50110ef9c2fae2e9c46977e457010c274ba23",
+      "start_datetime": "1981-01-01T00:00:00Z",
+      "end_datetime": "2010-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2700,
+        5400
+      ],
+      "proj:transform": [
+        0.06666666666666667,
+        0,
+        -180.0,
+        0,
+        -0.06666666666666667,
+        90.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "chelsa:legend": [
+        {
+          "color": "#FFF7FB",
+          "label": "below 5 mm"
+        },
+        {
+          "color": "#ECE7F2",
+          "label": "5 to 10 mm"
+        },
+        {
+          "color": "#D0D1E6",
+          "label": "10 to 25 mm"
+        },
+        {
+          "color": "#A6BDDB",
+          "label": "25 to 50 mm"
+        },
+        {
+          "color": "#74A9CF",
+          "label": "50 to 100 mm"
+        },
+        {
+          "color": "#3690C0",
+          "label": "100 to 200 mm"
+        },
+        {
+          "color": "#0570B0",
+          "label": "200 to 400 mm"
+        },
+        {
+          "color": "#045A8D",
+          "label": "400 to 800 mm"
+        },
+        {
+          "color": "#023858",
+          "label": "800 mm and above"
+        }
+      ],
+      "chelsa:overview_sources": {
+        "chelsa/global/climatologies/pr/1981-2010/CHELSA_pr_07_1981-2010_V.2.1.tif": "d212288f646bd1fe516443e19f7216be-46"
+      }
+    },
+    "style-tas-07": {
+      "href": "./styles/tas-07.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Mean daily air temperature in July, 1981-2010",
+      "description": "MapLibre style over overview-tas-07.tif (°C, 10 classes from below -10 to 30 and above).",
+      "file:size": 1172,
+      "file:checksum": "d5011010a1b5979e0e1bb882ba5889d63c282d"
+    },
+    "style-pr-07": {
+      "href": "./styles/pr-07.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Precipitation in July, 1981-2010",
+      "description": "MapLibre style over overview-pr-07.tif (mm per month, 9 classes from below 5 to 800 and above).",
+      "file:size": 1152,
+      "file:checksum": "d501104f30a4ff857527bb0469e52bc46747f4"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Thumbnail",
+      "description": "Europe and the Mediterranean: mean daily air temperature in july, 1981-2010, over Esri World Light Gray. Rendered by tools/make_thumbnail.py.",
+      "file:size": 65870,
+      "file:checksum": "d501105632520ef61e65e30cbb7d73646dcaa3"
+    }
+  }
+}

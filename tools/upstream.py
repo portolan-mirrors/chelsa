@@ -137,12 +137,16 @@ def update_state(state_path: Path, hash_missing: bool = True,
         todo.sort()
         kept, used = [], 0
         for k in todo:
-            if used + new[k]["size"] > max_bytes and kept:
+            if used + new[k]["size"] > max_bytes:
                 deferred.append(k)
             else:
                 kept.append(k)
                 used += new[k]["size"]
         todo = kept
+        too_big = [k for k in deferred if new[k]["size"] > max_bytes]
+        if too_big and max_bytes > 0:
+            raise SystemExit(f"{too_big[0]} ({new[too_big[0]]['size'] / 1e9:.1f} GB) is larger "
+                             "than the whole hashing budget; raise --max-gb")
     summary["deferred"] = deferred
     # A change, or a file hashed now that an earlier run deferred, needs a
     # rebuild; tools/sync.py clears it once the rebuild succeeded.
@@ -253,7 +257,7 @@ def main() -> int:
     st.add_argument("--max-gb", type=float, help="stream at most this much in this run")
     args = ap.parse_args()
     s = update_state(args.state, not args.no_hash,
-                     max_bytes=int(args.max_gb * 1e9) if args.max_gb else None)
+                     max_bytes=None if args.max_gb is None else int(args.max_gb * 1e9))
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items()}))
     return 0
 

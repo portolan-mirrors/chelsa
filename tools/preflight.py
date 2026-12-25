@@ -8,8 +8,10 @@ tools/publish.py calls ``problems()`` before any upload, dry run included:
 * every child collection declares its ``items`` asset and each overview the
   definitions name, and has its generated ``items.parquet``;
 * every local file a collection declares (index, overviews, styles,
-  thumbnail) matches its declared size and MD5, and no local overview,
-  converted COG or thumbnail exists without a declaration.
+  thumbnail) matches its declared size and MD5, every local converted COG
+  matches the size and MD5 its conversion record (and so its item) gives,
+  and no local overview, converted COG or thumbnail exists without a
+  declaration.
 
 A collection built from the published state has no local overview or
 converted COG, which is fine: nothing is uploaded for it, and the published
@@ -51,17 +53,18 @@ def problems(base: Path, state_dir: Path | None = None) -> list[str]:
     if not children:
         out.append("the root catalog has no child collection; build the tree first")
     linked = {(base / href).resolve().parent for href in children}
-    for d in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    for d in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith(".")
+                    and p.name != "_assets"):
         if d.resolve() not in linked:
             out.append(f"{d.name}/ is not a child of the root; rebuild the tree")
     if state_dir is not None:
         state_path = state_dir / "upstream.json"
         if state_path.exists() and json.loads(state_path.read_text()).get("pending"):
             out.append("work/state/upstream.json still waits for a rebuild; finish tools/sync.py")
-    converted = set()
+    converted = {}
     if state_dir is not None and (state_dir / "upstream.json").exists():
         state = json.loads((state_dir / "upstream.json").read_text())
-        converted = {r["path"] for r in state.get("converted", {}).values()}
+        converted = {r["path"]: r for r in state.get("converted", {}).values()}
     for href in children:
         cpath = (base / href).resolve()
         if not cpath.exists():
@@ -103,8 +106,13 @@ def problems(base: Path, state_dir: Path | None = None) -> list[str]:
                 out.append(f"{cid}: {local.name} is on disk but no asset declares it")
         for local in sorted((cdir / "cog").glob("*.tif")) if (cdir / "cog").exists() else []:
             rel = f"{cid}/cog/{local.name}"
-            if rel not in converted:
+            rec = converted.get(rel)
+            if rec is None:
                 out.append(f"{rel} is on disk but the state records no conversion to it")
+            elif local.stat().st_size != rec["size"] or \
+                    md5_multihash(local) != MULTIHASH + rec["md5"]:
+                out.append(f"{rel} does not match the size and MD5 the state records; "
+                           "rerun tools/convert_cogs.py")
     return out
 
 

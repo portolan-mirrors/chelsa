@@ -214,8 +214,10 @@ class File:
         m = MONTH_RE.search(self.name) if self.kind == "climatologies" else None
         self.month = int(m.group(1)) if m else None
         mm = MEMBER_RE.search(self.name)
-        self.member = mm.group(1) if mm else (MODELS.get(self.model, (None, None))[1]
-                                              if self.model else None)
+        # Only the monthly filenames name a member; the bioclim ones do not, and
+        # the specification's member for UKESM1-0-LL (r1i1p1f2) differs from the
+        # monthly filenames' (r1i1p1f1), so nothing is inferred.
+        self.member = mm.group(1) if mm else None
         vm = VERSION_RE.search(self.name)
         self.version = vm.group(1) if vm else None
         self.header = meta.get("header") or {}
@@ -256,14 +258,28 @@ def parse_files(state: dict) -> list[File]:
     for key, meta in state["files"].items():
         if not meta.get("md5") or not meta.get("header"):
             continue
-        parts = key.split("/")
-        if len(parts) not in (6, 8) or parts[2] not in ("climatologies", "bioclim"):
-            continue
-        f = File(key, meta)
-        if f.kind == "climatologies" and f.month is None:
-            continue
-        out.append(f)
+        out.append(File(key, meta))
     return out
+
+
+def key_problem(key: str) -> str | None:
+    """Why a listed key does not fit the layout the generator knows, if it does not.
+
+    An unknown layout is an error, not a silent skip: the file would drop out
+    of the catalog and of the completeness gate together.
+    """
+    parts = key.split("/")
+    if len(parts) not in (6, 8) or parts[:2] != ["chelsa", "global"] \
+            or parts[2] not in ("climatologies", "bioclim"):
+        return f"{key}: an unknown path layout; teach build_catalog.File about it"
+    if not re.fullmatch(r"\d{4}-\d{4}", parts[4]):
+        return f"{key}: the period folder {parts[4]!r} is not YYYY-YYYY"
+    f = File(key, {})
+    if f.kind == "climatologies" and f.month is None:
+        return f"{key}: a monthly file with no month in its name"
+    if f.version is None:
+        return f"{key}: no version in the file name"
+    return None
 
 
 def grid_bbox(h: dict) -> list[float]:
@@ -351,7 +367,8 @@ def asset_for(f: File, v: Variables, converted: dict | None = None, depth: int =
             f"Physical value = stored value x {scale} + {offset}"
             + (f", in {unit}" if unit else "") + f"; {clean_number(h.get('nodata'))} is nodata.")
     if not f.is_cog:
-        if not converted or converted.get("etag") != f.meta["etag"]:
+        if not converted or converted.get("etag") != f.meta["etag"] \
+                or converted.get("source_md5") != f.meta["md5"]:
             raise SystemExit(f"{f.key} is not a COG and has no converted copy; "
                              "run tools/convert_cogs.py")
         desc = (desc.replace("CHELSA's GeoTIFF, linked in place on the SWITCH object store",
@@ -442,8 +459,9 @@ def item_for(files: list[File], v: Variables, coll: str, depth: int,
         props.update({
             "chelsa:model": f0.model,
             "chelsa:scenario": f0.ssp,
-            "chelsa:ensemble_member": f0.member,
         })
+        if f0.member:
+            props["chelsa:ensemble_member"] = f0.member
     up = "../" * depth
     links = [
         {"rel": "root", "href": up + "../catalog.json", "type": "application/json",
@@ -630,8 +648,13 @@ def collection_desc(c: Coll) -> str:
             "derived variables, from five bias-adjusted ISIMIP3b CMIP6 models under SSP1-2.6, "
             "SSP3-7.0 and SSP5-8.5, at 30 arc seconds."),
     }[c.id]
+    conv = sorted({f.var for f in c.files if not f.is_cog})
+    copied = ("nothing is copied" if not conv else
+              "nothing is copied except a lossless COG copy of "
+              + ", ".join(f"`{v}`" for v in conv)
+              + ", which is not cloud-optimized upstream")
     return (f"{what} Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object "
-            "store; nothing is copied. `items.parquet` indexes every item. Read the "
+            f"store; {copied}. `items.parquet` indexes every item. Read the "
             "[agent guide](AGENTS.md) before you query: the stored integers need the scale "
             "and offset on each asset.")
 
@@ -861,6 +884,22 @@ def quickstart(c: Coll) -> list[str]:
     ]
 
 
+def grid_exceptions(c: Coll) -> str:
+    """The variables whose grid is not the main 43200 x 20880 one, from the headers."""
+    odd = defaultdict(set)
+    for f in c.files:
+        if f.header["shape"] != [20880, 43200]:
+            a = f.header["transform"][0]
+            odd[(tuple(f.header["shape"]), round(a, 6))].add(f.var)
+    if not odd:
+        return ""
+    parts = [f"{', '.join(f'`{v}`' for v in sorted(vs))} ({rows[1]} x {rows[0]} pixels of "
+             f"{res:g} degree)" for (rows, res), vs in sorted(odd.items())]
+    return (" The exceptions are on another grid and do not align with the others: "
+            + "; ".join(parts) + ". Resample them (or the others) onto one grid before you "
+            "compare pixels.")
+
+
 def legend_tables(c: Coll) -> list[str]:
     out = []
     for d in c.overviews:
@@ -925,10 +964,17 @@ def collection_readme(c: Coll, colls: list[Coll]) -> str:
             "\"have been bias corrected using a trend-preserving bias correction following "
             f"(Lange 2019)\" ([specification, section 2.1]({SPEC_PDF})).",
             "",
-            "| Model | Institution | Ensemble member | ISIMIP3b priority |",
-            "|---|---|---|---:|",
-            *[f"| {m} | {MODELS[m][0]} | {MODELS[m][1]} | {MODELS[m][2]} |"
-              for m in c.models if m in MODELS],
+            "| Model | Institution | Member (specification) | Member (monthly filenames) "
+            "| ISIMIP3b priority |",
+            "|---|---|---|---|---:|",
+            *[f"| {m} | {MODELS[m][0]} | {MODELS[m][1]} | "
+              f"{', '.join(sorted({f.member for f in c.files if f.model == m and f.member})) or 'none'}"
+              f" | {MODELS[m][2]} |" for m in c.models if m in MODELS],
+            "",
+            "Only the monthly filenames name an ensemble member, and items carry "
+            "`chelsa:ensemble_member` only from a filename; the bioclim filenames name none. "
+            "For UKESM1-0-LL the specification lists r1i1p1f2 and the monthly filenames "
+            "r1i1p1f1. This mirror reports both and infers neither.",
             "",
             "Scenarios: " + ", ".join(f"`{s}` ({SCENARIOS.get(s, s)})" for s in c.ssps)
             + ". Periods: " + ", ".join(f"`{p}`" for p in c.periods) + ". Each item is one "
@@ -962,7 +1008,9 @@ def collection_readme(c: Coll, colls: list[Coll]) -> str:
         *quickstart(c),
         "",
         "The item ids are `<variable>-<period>`" + ("-<model>-<scenario>" if c.models else "")
-        + ", lowercase. The [agent guide](AGENTS.md) has recipes for the item index, windows "
+        + ": the variable keeps CHELSA's case (`sfcWind`)"
+        + (", the model is lowercased (`mpi-esm1-2-hr`)" if c.models else "")
+        + ". The [agent guide](AGENTS.md) has recipes for the item index, windows "
         "and comparisons.",
         "",
         "## Maps",
@@ -1094,8 +1142,7 @@ def collection_agents(c: Coll, colls: list[Coll]) -> str:
            "the CMIP6 collection adds `chelsa:model` and `chelsa:scenario`."),
         "- Every 30 arc second file shares one grid (origin -180.000139, 83.999861; pixel "
         "1/120 degree), so pixels align across variables, periods, models and collections "
-        "with no resampling."
-        + (" `clt` is the exception, on a 0.025 degree grid." if "clt" in c.vars else ""),
+        "with no resampling." + grid_exceptions(c),
         "",
         "## CRS",
         "",
@@ -1218,7 +1265,10 @@ def root_readme(colls: list[Coll]) -> str:
         "bias-adjusted CMIP6 models. Ecologists use it to model where species can live, and "
         "it is free of use restrictions (CC0). This catalog is a Portolan mirror of version "
         "2.1, the current version: STAC items that link WSL's GeoTIFFs in place, item indexes, "
-        "variable documentation and map overviews. No GeoTIFF is copied.",
+        "variable documentation and map overviews. No GeoTIFF is copied, except a lossless "
+        "COG copy of each file that is not cloud-optimized upstream ("
+        + (", ".join(sorted({f"`{f.var}`" for c in colls for f in c.files if not f.is_cog}))
+           or "none") + ").",
         "",
         *rows,
         "",
@@ -1308,6 +1358,8 @@ def root_catalog(colls: list[Coll]) -> dict:
             *[{"rel": "child", "href": f"./{c.id}/collection.json", "type": "application/json",
                "title": c.title} for c in colls],
             *nav_links("catalog.json"),
+            {"rel": "icon", "href": "./_assets/logo.png", "type": "image/png",
+             "title": "Portolan Mirrors logo (the host's)"},
         ],
     }
 
@@ -1339,6 +1391,24 @@ def download_published() -> None:
     STATE_FILE.write_bytes(data)
 
 
+def stale_overview_records(state: dict) -> list[str]:
+    """Overviews whose record does not match the current definition and sources.
+
+    The overview's metadata (legend, sources, dates) comes from the current
+    definition and its bytes from the record: they must describe one raster.
+    """
+    out = []
+    for d in ov_defs.DEFS:
+        ident = f"{d['collection']}/{d['name']}"
+        rec = state.get("overviews", {}).get(ident)
+        if rec is None:
+            continue
+        sources = {k: state["files"].get(k, {}).get("etag") for k in d["sources"]}
+        if rec.get("definition") != ov_defs.definition_digest(d) or rec.get("sources") != sources:
+            out.append(ident)
+    return out
+
+
 def state_problems(state) -> list[str]:
     out = []
     if not isinstance(state, dict) or not isinstance(state.get("files"), dict):
@@ -1356,6 +1426,9 @@ def state_problems(state) -> list[str]:
         h = m.get("header")
         if not isinstance(h, dict) or not h.get("shape") or not h.get("transform"):
             out.append(f"{key}: no header")
+        problem = key_problem(key)
+        if problem:
+            out.append(problem)
         if len(out) > 20:
             break
     return out
@@ -1370,6 +1443,11 @@ def build(from_published: bool = False) -> list[Coll]:
     problems = state_problems(state)
     if problems:
         raise SystemExit(f"{STATE_FILE}: {problems[:5]} ... run tools/sync.py")
+    stale = stale_overview_records(state)
+    if stale:
+        raise SystemExit("these overviews were built from other sources or another definition "
+                         f"than tools/overviews.py now gives: {stale}; run tools/sync.py "
+                         "(CI: the sync workflow with force) to rebuild them")
     files = parse_files(state)
     v = Variables(files)
     by_coll: dict[str, list[File]] = defaultdict(list)

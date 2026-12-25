@@ -1,0 +1,992 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
+  ],
+  "id": "bioclim",
+  "title": "CHELSA V2.1 bioclimatic and derived variables (observed)",
+  "description": "The 19 bioclimatic variables (bio01 to bio19) and CHELSA's derived variables (growing degree days, growing season, Köppen-Geiger classes, snow, net primary productivity, and the CHELSA-BIOCLIM+ monthly summaries), for 1981-2010 and, for the snowfall variables, also 1941-1970 and 1991-2020, at 30 arc seconds. Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied except a lossless COG copy of `swb`, which is not cloud-optimized upstream. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query: the stored integers need the scale and offset on each asset.",
+  "keywords": [
+    "climate",
+    "climatology",
+    "CHELSA",
+    "WSL",
+    "downscaling",
+    "1 km",
+    "30 arc seconds",
+    "global",
+    "temperature",
+    "precipitation",
+    "bioclim",
+    "BIOCLIM+",
+    "species distribution modelling",
+    "1981-2010"
+  ],
+  "license": "CC0-1.0",
+  "providers": [
+    {
+      "name": "Swiss Federal Institute for Forest, Snow and Landscape Research WSL",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.chelsa-climate.org/",
+      "description": "Produces CHELSA (Karger et al.), publishes it under CC0 on EnviDat, and serves the GeoTIFFs from the chelsa02 bucket on the SWITCH object store."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/chelsa",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The GeoTIFFs stay in WSL's bucket."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -90.0,
+          180.0,
+          89.999928
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "1941-01-01T00:00:00Z",
+          "2020-12-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T23:04:34Z",
+  "chelsa:source_updated": "2026-12-14T12:24:31Z",
+  "sci:doi": "10.16904/envidat.228.v2.1",
+  "sci:citation": "Karger, D.N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, H.P. & Kessler, M. (2021) Climatologies at high resolution for the earth's land surface areas. EnviDat. https://doi.org/10.16904/envidat.228.v2.1",
+  "sci:publications": [
+    {
+      "doi": "10.1038/sdata.2017.122",
+      "citation": "Karger, D.N., Conrad, O., Böhner, J., Kawohl, T., Kreft, H., Soria-Auza, R.W., Zimmermann, N.E., Linder, H.P. & Kessler, M. (2017) Climatologies at high resolution for the earth's land surface areas. Scientific Data 4, 170122. https://doi.org/10.1038/sdata.2017.122"
+    },
+    {
+      "doi": "10.5194/essd-14-5573-2022",
+      "citation": "Brun, P., Zimmermann, N. E., Hari, C., Pellissier, L., & Karger, D. N. (2022) Global climate-related predictors at kilometer resolution for the past and future. Earth System Science Data 14(12), 5573-5603. https://doi.org/10.5194/essd-14-5573-2022"
+    }
+  ],
+  "summaries": {
+    "chelsa:variable": [
+      "bio01",
+      "bio02",
+      "bio03",
+      "bio04",
+      "bio05",
+      "bio06",
+      "bio07",
+      "bio08",
+      "bio09",
+      "bio10",
+      "bio11",
+      "bio12",
+      "bio13",
+      "bio14",
+      "bio15",
+      "bio16",
+      "bio17",
+      "bio18",
+      "bio19",
+      "cltmax",
+      "cltmean",
+      "cltmin",
+      "cltrange",
+      "cmimax",
+      "cmimean",
+      "cmimin",
+      "cmirange",
+      "esd",
+      "fcf",
+      "fgd",
+      "gdd0",
+      "gdd5",
+      "gdd10",
+      "gddlgd0",
+      "gddlgd5",
+      "gddlgd10",
+      "gdgfgd5",
+      "gdgfgd10",
+      "gsl",
+      "gsp",
+      "gst",
+      "hsd",
+      "hursmax",
+      "hursmean",
+      "hursmin",
+      "hursrange",
+      "kg0",
+      "kg1",
+      "kg2",
+      "kg3",
+      "kg4",
+      "kg5",
+      "lgd",
+      "mds",
+      "ngd0",
+      "ngd5",
+      "ngd10",
+      "npp",
+      "petmax",
+      "petmean",
+      "petmin",
+      "petrange",
+      "rsdsmax",
+      "rsdsmean",
+      "rsdsmin",
+      "rsdsrange",
+      "scd",
+      "sfcWindmax",
+      "sfcWindmean",
+      "sfcWindmin",
+      "sfcWindrange",
+      "sfd",
+      "swb",
+      "swe",
+      "vpdmax",
+      "vpdmean",
+      "vpdmin",
+      "vpdrange"
+    ],
+    "chelsa:period": [
+      "1941-1970",
+      "1981-2010",
+      "1991-2020"
+    ],
+    "proj:code": [
+      "EPSG:4326"
+    ]
+  },
+  "item_assets": {
+    "data": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "The variable's GeoTIFF"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 climatologies"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 climatologies"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "type": "text/html",
+      "title": "CC0 1.0 Universal"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.envidat.ch/dataset/chelsa-climatologies",
+      "type": "text/html",
+      "title": "CHELSA climatologies on EnviDat (WSL)"
+    },
+    {
+      "rel": "via",
+      "href": "https://envicloud.wsl.ch/#/?bucket=https://zhc-c.s3.cloud.switch.ch/chelsa02&prefix=chelsa/global/bioclim/",
+      "type": "text/html",
+      "title": "The source folder in WSL's EnviCloud browser"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.16904/envidat.228.v2.1",
+      "type": "text/html",
+      "title": "CHELSA V2.1 dataset DOI (EnviDat)"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://www.envidat.ch/dataset/2adb0c83-4653-4337-af28-f75c63ab7c74/resource/61fff0a7-6abb-45f7-a5f6-48f6e2c24851/download/chelsa_file_specification.pdf",
+      "type": "application/pdf",
+      "title": "CHELSA V2.1 technical specification (PDF, document version 1.2): variable names, units, scale and offset, grid and file naming"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://www.chelsa-climate.org/datasets/chelsa_bioclim",
+      "type": "text/html",
+      "title": "CHELSA-bioclim V2.1 variable table (chelsa-climate.org)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio01/catalog.json",
+      "type": "application/json",
+      "title": "bio01: Mean Annual Near-Surface Air Temperature (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio02/catalog.json",
+      "type": "application/json",
+      "title": "bio02: Mean Diurnal Near-Surface Air Temperature Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio03/catalog.json",
+      "type": "application/json",
+      "title": "bio03: Isothermality (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio04/catalog.json",
+      "type": "application/json",
+      "title": "bio04: Temperature Seasonality (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio05/catalog.json",
+      "type": "application/json",
+      "title": "bio05: Mean Daily Maximum Near-Surface Air Temperature of the Warmest Month (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio06/catalog.json",
+      "type": "application/json",
+      "title": "bio06: Mean Daily Minimum Near-Surface Air Temperature of the Coldest Month (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio07/catalog.json",
+      "type": "application/json",
+      "title": "bio07: Annual Daily Mean Near-Surface Air Temperature Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio08/catalog.json",
+      "type": "application/json",
+      "title": "bio08: Mean Daily Near-Surface Air Temperature of the Wettest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio09/catalog.json",
+      "type": "application/json",
+      "title": "bio09: Mean Daily Near-Surface Air Temperature of the Driest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio10/catalog.json",
+      "type": "application/json",
+      "title": "bio10: Mean Daily Mean Near-Surface Air Temperature of the Warmest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio11/catalog.json",
+      "type": "application/json",
+      "title": "bio11: Mean Daily Mean Near-Surface Air Temperature of the Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio12/catalog.json",
+      "type": "application/json",
+      "title": "bio12: Annual Precipitation (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio13/catalog.json",
+      "type": "application/json",
+      "title": "bio13: Precipitation of the Wettest Month (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio14/catalog.json",
+      "type": "application/json",
+      "title": "bio14: Precipitation of the Driest Month (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio15/catalog.json",
+      "type": "application/json",
+      "title": "bio15: Precipitation Seasonality (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio16/catalog.json",
+      "type": "application/json",
+      "title": "bio16: Mean Monthly Precipitation of the Wettest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio17/catalog.json",
+      "type": "application/json",
+      "title": "bio17: Mean Monthly Precipitation of the Driest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio18/catalog.json",
+      "type": "application/json",
+      "title": "bio18: Mean Monthly Precipitation of the Warmest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./bio19/catalog.json",
+      "type": "application/json",
+      "title": "bio19: Mean Monthly Precipitation of the Coldest Quarter (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cltmax/catalog.json",
+      "type": "application/json",
+      "title": "cltmax: Maximum Monthly Total Cloud Cover Percentage (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cltmean/catalog.json",
+      "type": "application/json",
+      "title": "cltmean: Mean Monthly Total Cloud Cover Percentage (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cltmin/catalog.json",
+      "type": "application/json",
+      "title": "cltmin: Minimum Monhtly Total Cloud Cover Percentage (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cltrange/catalog.json",
+      "type": "application/json",
+      "title": "cltrange: Annual Total Cloud Cover Percentage Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cmimax/catalog.json",
+      "type": "application/json",
+      "title": "cmimax: Maximum Monthly Climate Moisture Index (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cmimean/catalog.json",
+      "type": "application/json",
+      "title": "cmimean: Mean Monthly Climate Moisture Index (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cmimin/catalog.json",
+      "type": "application/json",
+      "title": "cmimin: Minimum Monthly Climate Moisture Index (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./cmirange/catalog.json",
+      "type": "application/json",
+      "title": "cmirange: Annual Climate Moisture Index Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./esd/catalog.json",
+      "type": "application/json",
+      "title": "esd: Extreme snowfall days (3 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./fcf/catalog.json",
+      "type": "application/json",
+      "title": "fcf: Frost Change Frequency (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./fgd/catalog.json",
+      "type": "application/json",
+      "title": "fgd: First Day of the Growing Season TREELIM (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gdd0/catalog.json",
+      "type": "application/json",
+      "title": "gdd0: Growing Degree Days Heat Sum above 0 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gdd5/catalog.json",
+      "type": "application/json",
+      "title": "gdd5: Growing Degree Days Heat Sum above 5 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gdd10/catalog.json",
+      "type": "application/json",
+      "title": "gdd10: Growing Degree Days Heat Sum above 10 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gddlgd0/catalog.json",
+      "type": "application/json",
+      "title": "gddlgd0: Last Growing Degree Day above 0 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gddlgd5/catalog.json",
+      "type": "application/json",
+      "title": "gddlgd5: Last Growing Degree Day above 5 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gddlgd10/catalog.json",
+      "type": "application/json",
+      "title": "gddlgd10: Last Growing Degree Day above 10 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gdgfgd5/catalog.json",
+      "type": "application/json",
+      "title": "gdgfgd5: First Growing Degree Day above 5 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gdgfgd10/catalog.json",
+      "type": "application/json",
+      "title": "gdgfgd10: First Growing Degree Day above 10 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gsl/catalog.json",
+      "type": "application/json",
+      "title": "gsl: Growing Season Length (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gsp/catalog.json",
+      "type": "application/json",
+      "title": "gsp: Accumulated Precipiation Amount on Growing Season Days (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./gst/catalog.json",
+      "type": "application/json",
+      "title": "gst: Mean Temperature of Growing Season Days (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./hsd/catalog.json",
+      "type": "application/json",
+      "title": "hsd: Heavy snowfall days (3 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./hursmax/catalog.json",
+      "type": "application/json",
+      "title": "hursmax: Maximum Monthly Near-Surface Relative Humidity (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./hursmean/catalog.json",
+      "type": "application/json",
+      "title": "hursmean: Mean Monthly Near-Surface Relative Humidity (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./hursmin/catalog.json",
+      "type": "application/json",
+      "title": "hursmin: Minimum Monthly Near-Surface Relative Humidity (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./hursrange/catalog.json",
+      "type": "application/json",
+      "title": "hursrange: Annual Monthly Near-Surface Relative Humidity Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./kg0/catalog.json",
+      "type": "application/json",
+      "title": "kg0: Köppen-Geiger Climate Classification (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./kg1/catalog.json",
+      "type": "application/json",
+      "title": "kg1: Köppen-Geiger Climate Classification (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./kg2/catalog.json",
+      "type": "application/json",
+      "title": "kg2: Köppen-Geiger Climate Classification (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./kg3/catalog.json",
+      "type": "application/json",
+      "title": "kg3: Köppen-Geiger Climate Classification (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./kg4/catalog.json",
+      "type": "application/json",
+      "title": "kg4: Köppen-Geiger Climate Classification (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./kg5/catalog.json",
+      "type": "application/json",
+      "title": "kg5: Köppen-Geiger Climate Classification (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./lgd/catalog.json",
+      "type": "application/json",
+      "title": "lgd: Last Day of the Growing Season TREELIM (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./mds/catalog.json",
+      "type": "application/json",
+      "title": "mds: Max daily snowfall (3 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./ngd0/catalog.json",
+      "type": "application/json",
+      "title": "ngd0: Number of Growing Degree Days above 0 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./ngd5/catalog.json",
+      "type": "application/json",
+      "title": "ngd5: Number of Growing Degree Days above 5 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./ngd10/catalog.json",
+      "type": "application/json",
+      "title": "ngd10: Number of Growing Degree Days above 10 °C (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./npp/catalog.json",
+      "type": "application/json",
+      "title": "npp: Net Primary Production on Land as Carbon Mass Flux (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./petmax/catalog.json",
+      "type": "application/json",
+      "title": "petmax: Maximum Monthly Potential Evapotranspiration (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./petmean/catalog.json",
+      "type": "application/json",
+      "title": "petmean: Mean Monthly Potential Evapotranspiration (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./petmin/catalog.json",
+      "type": "application/json",
+      "title": "petmin: Minimum Monthly Potential Evapotranspiration (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./petrange/catalog.json",
+      "type": "application/json",
+      "title": "petrange: Annual Monthly Potential Evapotranspiration Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./rsdsmax/catalog.json",
+      "type": "application/json",
+      "title": "rsdsmax: Maximum Monthly Surface Downwelling Shortwave Flux in Air (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./rsdsmean/catalog.json",
+      "type": "application/json",
+      "title": "rsdsmean: Mean Monthly Surface Downwelling Shortwave Flux in Air (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./rsdsmin/catalog.json",
+      "type": "application/json",
+      "title": "rsdsmin: Minimum Monthly Surface Downwelling Shortwave Flux in Air (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./rsdsrange/catalog.json",
+      "type": "application/json",
+      "title": "rsdsrange: Annual Monthly Surface Downwelling Shortwave Flux in Air Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./scd/catalog.json",
+      "type": "application/json",
+      "title": "scd: Snow Cover days (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./sfcWindmax/catalog.json",
+      "type": "application/json",
+      "title": "sfcWindmax: Maximum Monthly Near-Surface Wind Speed (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./sfcWindmean/catalog.json",
+      "type": "application/json",
+      "title": "sfcWindmean: Mean Monthly Near-Surface Wind Speed (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./sfcWindmin/catalog.json",
+      "type": "application/json",
+      "title": "sfcWindmin: Minimum Monthly Near-Surface Wind Speed (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./sfcWindrange/catalog.json",
+      "type": "application/json",
+      "title": "sfcWindrange: Annual Monthly Near-Surface Wind Speed Range (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./sfd/catalog.json",
+      "type": "application/json",
+      "title": "sfd: Snowfall days (3 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./swb/catalog.json",
+      "type": "application/json",
+      "title": "swb: Site water balance (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./swe/catalog.json",
+      "type": "application/json",
+      "title": "swe: Snow Water Equivalent (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./vpdmax/catalog.json",
+      "type": "application/json",
+      "title": "vpdmax: Maximum Monthly Vapor Pressure Deficit (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./vpdmean/catalog.json",
+      "type": "application/json",
+      "title": "vpdmean: Mean Monthly Vapor Pressure Deficit (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./vpdmin/catalog.json",
+      "type": "application/json",
+      "title": "vpdmin: Min Monthly Vapor Pressure Deficit (1 items)"
+    },
+    {
+      "rel": "child",
+      "href": "./vpdrange/catalog.json",
+      "type": "application/json",
+      "title": "vpdrange: Annual Monthly Vapor Pressure Deficit Range (1 items)"
+    },
+    {
+      "rel": "related",
+      "href": "../monthly-climatologies/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 monthly climatologies (observed)"
+    },
+    {
+      "rel": "related",
+      "href": "../cmip6/collection.json",
+      "type": "application/json",
+      "title": "CHELSA V2.1 CMIP6 futures (ISIMIP3b, 2011-2100)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/chelsa/bioclim/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/chelsa",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/chelsa/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/chelsa",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (stac-geoparquet)",
+      "description": "Every item of this collection, one row per item. Query this rather than crawling the item JSON.",
+      "file:size": 32340,
+      "file:checksum": "d50110e28284f973be94c1155cb00f3de7553b"
+    },
+    "overview-bio12": {
+      "href": "./overview-bio12.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: Annual precipitation (bio12), 1981-2010",
+      "description": "CHELSA's bio12, in kg m-2 per year (mm). Read from CHELSA's own internal overviews at 1/15 degree, classed and coloured (mm per year, 9 classes from below 100 to 3000 and above; land only, transparent elsewhere) and stored as an 8-bit RGBA COG for maps. It is a picture of the data: read values from the linked items. Built by `tools/make_overview.py`.",
+      "file:size": 956617,
+      "file:checksum": "d50110989cd8b5464fa4177ca5b2ace5289129",
+      "start_datetime": "1981-01-01T00:00:00Z",
+      "end_datetime": "2010-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2700,
+        5400
+      ],
+      "proj:transform": [
+        0.06666666666666667,
+        0,
+        -180.0,
+        0,
+        -0.06666666666666667,
+        90.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "chelsa:legend": [
+        {
+          "color": "#FFFFD9",
+          "label": "below 100 mm"
+        },
+        {
+          "color": "#EDF8B1",
+          "label": "100 to 250 mm"
+        },
+        {
+          "color": "#C7E9B4",
+          "label": "250 to 500 mm"
+        },
+        {
+          "color": "#7FCDBB",
+          "label": "500 to 750 mm"
+        },
+        {
+          "color": "#41B6C4",
+          "label": "750 to 1000 mm"
+        },
+        {
+          "color": "#1D91C0",
+          "label": "1000 to 1500 mm"
+        },
+        {
+          "color": "#225EA8",
+          "label": "1500 to 2000 mm"
+        },
+        {
+          "color": "#253494",
+          "label": "2000 to 3000 mm"
+        },
+        {
+          "color": "#081D58",
+          "label": "3000 mm and above"
+        }
+      ],
+      "chelsa:overview_sources": {
+        "chelsa/global/bioclim/bio12/1981-2010/CHELSA_bio12_1981-2010_V.2.1.tif": "088b795a0f22b8f261de6477c12d2955-42"
+      }
+    },
+    "overview-bio01": {
+      "href": "./overview-bio01.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: Mean annual air temperature (bio01), 1981-2010",
+      "description": "CHELSA's bio01, in degrees Celsius. Read from CHELSA's own internal overviews at 1/15 degree, classed and coloured (°C, 11 classes from below -20 to 28 and above; land only, transparent elsewhere) and stored as an 8-bit RGBA COG for maps. It is a picture of the data: read values from the linked items. Built by `tools/make_overview.py`.",
+      "file:size": 702693,
+      "file:checksum": "d501101821ad1a72e39cacf4c9de700ba1f3d2",
+      "start_datetime": "1981-01-01T00:00:00Z",
+      "end_datetime": "2010-12-31T23:59:59Z",
+      "proj:code": "EPSG:4326",
+      "proj:shape": [
+        2700,
+        5400
+      ],
+      "proj:transform": [
+        0.06666666666666667,
+        0,
+        -180.0,
+        0,
+        -0.06666666666666667,
+        90.0
+      ],
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "chelsa:legend": [
+        {
+          "color": "#313695",
+          "label": "below -20 °C"
+        },
+        {
+          "color": "#4575B4",
+          "label": "-20 to -10 °C"
+        },
+        {
+          "color": "#74ADD1",
+          "label": "-10 to -5 °C"
+        },
+        {
+          "color": "#ABD9E9",
+          "label": "-5 to 0 °C"
+        },
+        {
+          "color": "#E0F3F8",
+          "label": "0 to 5 °C"
+        },
+        {
+          "color": "#FFFFBF",
+          "label": "5 to 10 °C"
+        },
+        {
+          "color": "#FEE090",
+          "label": "10 to 15 °C"
+        },
+        {
+          "color": "#FDAE61",
+          "label": "15 to 20 °C"
+        },
+        {
+          "color": "#F46D43",
+          "label": "20 to 25 °C"
+        },
+        {
+          "color": "#D73027",
+          "label": "25 to 28 °C"
+        },
+        {
+          "color": "#A50026",
+          "label": "28 °C and above"
+        }
+      ],
+      "chelsa:overview_sources": {
+        "chelsa/global/bioclim/bio01/1981-2010/CHELSA_bio01_1981-2010_V.2.1.tif": "db471945ebcf229d4afb0f1d3906df9e"
+      }
+    },
+    "style-bio12": {
+      "href": "./styles/bio12.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Annual precipitation (bio12), 1981-2010",
+      "description": "MapLibre style over overview-bio12.tif (mm per year, 9 classes from below 100 to 3000 and above).",
+      "file:size": 1154,
+      "file:checksum": "d50110e8e7f4271fc9e3180224c3201976a55f"
+    },
+    "style-bio01": {
+      "href": "./styles/bio01.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Mean annual air temperature (bio01), 1981-2010",
+      "description": "MapLibre style over overview-bio01.tif (°C, 11 classes from below -20 to 28 and above).",
+      "file:size": 1159,
+      "file:checksum": "d501102a879c881d99b83727ff4dfc4e52afe6"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Thumbnail",
+      "description": "South America: annual precipitation (bio12), 1981-2010, over Esri World Light Gray. Rendered by tools/make_thumbnail.py.",
+      "file:size": 65327,
+      "file:checksum": "d5011095aeb1538d0c2081499e2be995e05e06"
+    }
+  }
+}
