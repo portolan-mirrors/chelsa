@@ -230,7 +230,7 @@ The overviews are classed RGBA pictures at 1/15 degree, masked to land with Natu
 - `kg5`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
 - `mds`: CHELSA publishes no definition or unit for this variable. Its header names it only (max_daily_snowfall, statistic mean_of_annual_values over 30 years). It has float32 values with -9999 as nodata. Its thresholds and unit are unknown.
 - `sfd`: CHELSA publishes no definition or unit for this variable. Its header names it only (snowfall_days, statistic mean_of_annual_values over 30 years). It has float32 values with -9999 as nodata. Its thresholds and unit are unknown.
-- `swb`: The file's own metadata is a copy of bio01's (variable bio01, Mean Annual Near-Surface Air Temperature, °C). Do not trust it. The file is also a striped GeoTIFF with no overviews, not a COG.
+- `swb`: The upstream file's own metadata is a copy of bio01's (variable bio01, Mean Annual Near-Surface Air Temperature, °C); do not trust it. The upstream file is a striped GeoTIFF with no overviews, so the `data` asset is this mirror's lossless COG copy and the original is the `source` asset.
 - WSL's bucket sends CORS headers (`Access-Control-Allow-Origin: *`) but exposes only `ETag` and `x-amz-request-id`, not `Content-Range`. GDAL and rasterio are unaffected.
 
 ## Citation and license

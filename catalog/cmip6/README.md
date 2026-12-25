@@ -197,18 +197,15 @@ The overviews are classed RGBA pictures at 1/15 degree, masked to land with Natu
 - CHELSA is a land product, but the grids also hold values over the oceans. Treat values over the sea as filler, not as a marine climatology.
 - The specification warns: "Some of the models show spatial interpolation artefacts from the statistical downscaling employed in ISIMIP3b_BA. These artefacts are an effect of the statistical downscaling in ISIMIP3b_BA, not from CHELSA, and therefore we cannot remove them." The block edges in the warming overview are such artefacts.
 - Five models and three scenarios are a sample, not the CMIP6 ensemble. Average over models before you draw a conclusion from one of them.
-- The monthly temperatures are in kelvin, the bioclim temperatures in °C (see the variables table).
 - `bio03`: the file and the technical specification disagree (scale 0.1 in the specification, 0.001 in the file). The file's own scale and offset give the physical value; use them.
 - `bio12`: the file and the technical specification disagree (scale 0.1 in the specification, 1 in the file). The file's own scale and offset give the physical value; use them.
+- `tas`, `tasmax`, `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
 - `kg0`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
 - `kg1`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
 - `kg2`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
 - `kg3`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
 - `kg4`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
 - `kg5`: Category codes. Neither the technical specification nor CHELSA's bioclim page publishes the meaning of each code, and this mirror found no code list, so the values are opaque integers here; do not guess a class from its number.
-- `tas`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmax`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
 - WSL's bucket sends CORS headers (`Access-Control-Allow-Origin: *`) but exposes only `ETag` and `x-amz-request-id`, not `Content-Range`. GDAL and rasterio are unaffected.
 
 ## Citation and license

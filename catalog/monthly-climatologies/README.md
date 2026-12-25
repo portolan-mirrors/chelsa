@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/chelsa/monthly-climatologies/collection.json) · [Source repository](https://github.com/portolan-mirrors/chelsa) · [Report a problem](https://github.com/portolan-mirrors/chelsa/issues) · [Hosting repository](https://source.coop/portolan-mirrors/chelsa)
 
-Long-term monthly means for 1981-2010 from CHELSA V2.1: one map per calendar month of temperature (mean, minimum, maximum), precipitation, cloud cover, climate moisture index, relative humidity, potential evapotranspiration, shortwave radiation, wind speed and vapour pressure deficit, downscaled from ERA5 to 30 arc seconds (about 1 km). Not every file is on the 30 arc second grid: `clt` (14401 x 7201 pixels of 0.025 degree) do not align with the others. Resample onto one grid before you compare pixels. Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query; the stored integers need the scale and offset on each asset.
+Long-term monthly means for 1981-2010 from CHELSA V2.1: one map per calendar month of temperature (mean, minimum, maximum), precipitation, cloud cover, climate moisture index, relative humidity, potential evapotranspiration, shortwave radiation, wind speed and vapour pressure deficit, downscaled from ERA5 to 30 arc seconds (about 1 km). Not every file is on the 30 arc second grid: `clt` (14401 x 7201 pixels of 0.025 degree) does not align with the others. Resample onto one grid before you compare pixels. Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query; the stored integers need the scale and offset on each asset.
 
 ## About the data
 
@@ -108,11 +108,8 @@ The overviews are classed RGBA pictures at 1/15 degree, masked to land with Natu
 ## Known limitations
 
 - CHELSA is a land product, but the grids also hold values over the oceans. Treat values over the sea as filler, not as a marine climatology.
-- The monthly temperatures (`tas`, `tasmin`, `tasmax`) are in kelvin. The technical specification lists them in °C with an offset of -273.15, but the files carry offset 0 and unit K. The bioclim temperatures are in °C.
 - `clt` is on a coarser grid (0.025 degree, 14401 x 7201, to 90N) than the other variables (1/120 degree, 43200 x 20880, to 84N).
-- `tas`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmax`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
+- `tas`, `tasmax`, `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
 - WSL's bucket sends CORS headers (`Access-Control-Allow-Origin: *`) but exposes only `ETag` and `x-amz-request-id`, not `Content-Range`. GDAL and rasterio are unaffected.
 
 ## Citation and license

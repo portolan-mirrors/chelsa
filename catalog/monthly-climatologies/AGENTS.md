@@ -31,20 +31,17 @@ print(a.shape, round(float(a.mean()), 1))
 ## Join keys
 
 - `chelsa:variable` and `chelsa:period` name a layer in every collection; the CMIP6 collection adds `chelsa:model` and `chelsa:scenario`.
-- Every 30 arc second file shares one grid (origin -180.000139, 83.999861; pixel 1/120 degree), so pixels align across variables, periods, models and collections with no resampling. Not every file is on the 30 arc second grid: `clt` (14401 x 7201 pixels of 0.025 degree) do not align with the others. Resample onto one grid before you compare pixels.
+- Every 30 arc second file shares one grid (origin -180.000139, 83.999861; pixel 1/120 degree), so pixels align across variables, periods, models and collections with no resampling. Not every file is on the 30 arc second grid: `clt` (14401 x 7201 pixels of 0.025 degree) does not align with the others. Resample onto one grid before you compare pixels.
 
 ## CRS
 
-EPSG:4326, pixel-is-area. A pixel is 1/120 degree: about 0.93 km north-south everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large area weights the poles too much. Weight by cos(latitude) or reproject to an equal-area CRS before you average or count. The grid's outer edges sit half an arc-second off whole degrees (specification, section 4).
+EPSG:4326, pixel-is-area; weight by cos(latitude) before you average (see the [root guide](../AGENTS.md#crs)).
 
 ## Quirks that produce silently wrong answers
 
 - The stored integers are not physical values. Apply `raster:scale` and `raster:offset`; numpy and DuckDB do not.
-- Nodata is per file (`nodata` on each asset): 65535 for most unsigned files, 32767 for `cmi`, -9999 for the float snowfall files. Mask it before arithmetic.
-- The monthly temperatures (`tas`, `tasmin`, `tasmax`) are in kelvin. The technical specification lists them in °C with an offset of -273.15, but the files carry offset 0 and unit K. The bioclim temperatures are in °C.
-- `tas`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmax`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
+- Nodata is per file (`nodata` on each asset): 65535 for most files (uint16); 32767 for `cmi` (int16). Mask it before arithmetic.
+- `tas`, `tasmax`, `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
 
 ## Related collections
 

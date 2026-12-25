@@ -28,6 +28,10 @@ Then read each href at the point with rasterio and apply the asset's `raster:sca
 - `chelsa:variable` + `chelsa:period` (+ `chelsa:model` + `chelsa:scenario` for futures) identify a layer, and all 30 arc second layers share one pixel grid.
 - WSL's bucket is read anonymously; no account is needed.
 
+## CRS
+
+EPSG:4326, pixel-is-area. A pixel is 1/120 degree: about 0.93 km north-south everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large area weights the poles too much. Weight by cos(latitude) or reproject to an equal-area CRS before you average or count. The grid's outer edges sit half an arc-second off whole degrees (specification, section 4).
+
 ## Structure
 
 Structural links are relative; the root carries an absolute `self` link. Rows of `items.parquet` carry absolute links, since a row has no folder. Bioclim items sit in one subcatalog per variable, CMIP6 items in variable and period subcatalogs, following WSL's folder layout.

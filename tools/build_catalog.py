@@ -812,18 +812,21 @@ def var_table(c: Coll) -> str:
 
 
 def var_notes(c: Coll) -> list[str]:
-    out = []
+    """Spec mismatches, one bullet per distinct mismatch, then per-variable quirks."""
+    mismatches, quirks = defaultdict(list), []
     for var in c.vars:
         f = next(x for x in sorted(c.files, key=lambda x: x.key) if x.var == var)
         mism = c.v.spec_mismatch(var, clean_number(f.header.get("scale")),
                                  clean_number(f.header.get("offset")), c.v.unit(var))
         if mism:
-            out.append(f"- `{var}`: the file and the technical specification disagree ({mism}). "
-                       "The file's own scale and offset give the physical value; use them.")
+            mismatches[mism].append(var)
         q = c.v.quirk(var)
         if q:
-            out.append(f"- `{var}`: {q}")
-    return out
+            quirks.append(f"- `{var}`: {q}")
+    out = [f"- {', '.join(f'`{v}`' for v in vs)}: the file and the technical specification "
+           f"disagree ({m}). The file's own scale and offset give the physical value; use them."
+           for m, vs in mismatches.items()]
+    return out + quirks
 
 
 def definitions(c: Coll) -> list[str]:
@@ -900,7 +903,8 @@ def grid_exceptions(c: Coll) -> str:
     parts = [f"{', '.join(f'`{v}`' for v in sorted(vs))} ({rows[1]} x {rows[0]} pixels of "
              f"{res:g} degree)" for (rows, res), vs in sorted(odd.items())]
     return (" Not every file is on the 30 arc second grid: "
-            + "; ".join(parts) + " do not align with the others. Resample onto one grid "
+            + "; ".join(parts) + (" does" if len(parts) == 1 and "," not in parts[0]
+                                  else " do") + " not align with the others. Resample onto one grid "
             "before you compare pixels.")
 
 
@@ -1062,10 +1066,6 @@ def limitations(c: Coll) -> list[str]:
         "values over the sea as filler, not as a marine climatology.",
     ]
     if c.id == "monthly-climatologies":
-        out.append("- The monthly temperatures (`tas`, `tasmin`, `tasmax`) are in kelvin. The "
-                   "technical specification lists them in °C with an offset of -273.15, "
-                   "but the files carry offset 0 and unit K. The bioclim temperatures are in "
-                   "°C.")
         out.append("- `clt` is on a coarser grid (0.025 degree, 14401 x 7201, to 90N) than "
                    "the other variables (1/120 degree, 43200 x 20880, to 84N).")
     if c.id == "cmip6":
@@ -1076,13 +1076,24 @@ def limitations(c: Coll) -> list[str]:
                    "The block edges in the warming overview are such artefacts.")
         out.append("- Five models and three scenarios are a sample, not the CMIP6 ensemble. "
                    "Average over models before you draw a conclusion from one of them.")
-        out.append("- The monthly temperatures are in kelvin, the bioclim temperatures in "
-                   "°C (see the variables table).")
     out += var_notes(c)
     out.append("- WSL's bucket sends CORS headers (`Access-Control-Allow-Origin: *`) but "
                "exposes only `ETag` and `x-amz-request-id`, not `Content-Range`. GDAL and "
                "rasterio are unaffected.")
     return out
+
+
+def nodata_line(c: Coll) -> str:
+    by = defaultdict(set)
+    for f in c.files:
+        by[(f.header.get("data_type"), clean_number(f.header.get("nodata")))].add(f.var)
+    parts = []
+    for (dt, nd), vs in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        names = sorted(vs, key=var_order)
+        who = "most files" if len(by) > 1 and len(vs) == max(len(x) for x in by.values()) \
+            else ", ".join(f"`{v}`" for v in names[:6]) + (" and others" if len(names) > 6 else "")
+        parts.append(f"{nd} for {who} ({dt})")
+    return "; ".join(parts)
 
 
 def collection_agents(c: Coll, colls: list[Coll]) -> str:
@@ -1154,18 +1165,15 @@ def collection_agents(c: Coll, colls: list[Coll]) -> str:
         "",
         "## CRS",
         "",
-        "EPSG:4326, pixel-is-area. A pixel is 1/120 degree: about 0.93 km north-south "
-        "everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large "
-        "area weights the poles too much. Weight by cos(latitude) or reproject to an "
-        "equal-area CRS before you average or count. The grid's outer edges sit half an "
-        "arc-second off whole degrees (specification, section 4).",
+        "EPSG:4326, pixel-is-area; weight by cos(latitude) before you average (see the "
+        "[root guide](../AGENTS.md#crs)).",
         "",
         "## Quirks that produce silently wrong answers",
         "",
         "- The stored integers are not physical values. Apply `raster:scale` and "
         "`raster:offset`; numpy and DuckDB do not.",
-        "- Nodata is per file (`nodata` on each asset): 65535 for most unsigned files, "
-        "32767 for `cmi`, -9999 for the float snowfall files. Mask it before arithmetic.",
+        "- Nodata is per file (`nodata` on each asset): " + nodata_line(c)
+        + ". Mask it before arithmetic.",
         *[line for line in limitations(c) if "kelvin" in line or "disagree" in line
           or "striped" in line],
         "",
@@ -1270,8 +1278,7 @@ def root_readme(colls: list[Coll]) -> str:
         "surface areas) is a global climate dataset at 30 arc seconds, about 1 km, made by "
         "Dirk N. Karger and colleagues at the Swiss Federal Institute for Forest, Snow and "
         "Landscape Research WSL by downscaling the ERA5 reanalysis and, for the future, "
-        "bias-adjusted CMIP6 models. Ecologists use it to model where species can live, and "
-        "it is free of use restrictions (CC0). This catalog is a Portolan mirror of version "
+        "bias-adjusted CMIP6 models. It is free of use restrictions (CC0). This catalog is a Portolan mirror of version "
         "2.1, the current version: STAC items that link WSL's GeoTIFFs in place, item indexes, "
         "variable documentation and map overviews. No GeoTIFF is copied, except a lossless "
         "COG copy of each file that is not cloud-optimized upstream ("
@@ -1335,6 +1342,14 @@ def root_agents(colls: list[Coll]) -> str:
         "- `chelsa:variable` + `chelsa:period` (+ `chelsa:model` + `chelsa:scenario` for "
         "futures) identify a layer, and all 30 arc second layers share one pixel grid.",
         "- WSL's bucket is read anonymously; no account is needed.",
+        "",
+        "## CRS",
+        "",
+        "EPSG:4326, pixel-is-area. A pixel is 1/120 degree: about 0.93 km north-south "
+        "everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large "
+        "area weights the poles too much. Weight by cos(latitude) or reproject to an "
+        "equal-area CRS before you average or count. The grid's outer edges sit half an "
+        "arc-second off whole degrees (specification, section 4).",
         "",
         "## Structure",
         "",

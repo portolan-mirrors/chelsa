@@ -438,7 +438,7 @@
   },
   "swb": {
    "definition": "Site water balance.",
-   "quirk": "The file's own metadata is a copy of bio01's (variable bio01, Mean Annual Near-Surface Air Temperature, °C). Do not trust it. The file is also a striped GeoTIFF with no overviews, not a COG.",
+   "quirk": "The upstream file's own metadata is a copy of bio01's (variable bio01, Mean Annual Near-Surface Air Temperature, °C); do not trust it. The upstream file is a striped GeoTIFF with no overviews, so the `data` asset is this mirror's lossless COG copy and the original is the `source` asset.",
    "source": "bioclimplus"
   },
   "swe": {

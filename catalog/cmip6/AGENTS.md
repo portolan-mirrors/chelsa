@@ -46,18 +46,15 @@ print(a.shape, round(float(a.mean()), 1))
 
 ## CRS
 
-EPSG:4326, pixel-is-area. A pixel is 1/120 degree: about 0.93 km north-south everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large area weights the poles too much. Weight by cos(latitude) or reproject to an equal-area CRS before you average or count. The grid's outer edges sit half an arc-second off whole degrees (specification, section 4).
+EPSG:4326, pixel-is-area; weight by cos(latitude) before you average (see the [root guide](../AGENTS.md#crs)).
 
 ## Quirks that produce silently wrong answers
 
 - The stored integers are not physical values. Apply `raster:scale` and `raster:offset`; numpy and DuckDB do not.
-- Nodata is per file (`nodata` on each asset): 65535 for most unsigned files, 32767 for `cmi`, -9999 for the float snowfall files. Mask it before arithmetic.
-- The monthly temperatures are in kelvin, the bioclim temperatures in °C (see the variables table).
+- Nodata is per file (`nodata` on each asset): 65535 for most files (uint16); 2147483647 for `gdd0`, `gdd5`, `gdd10` (int32); 2147483647 for `gsp` (uint32). Mask it before arithmetic.
 - `bio03`: the file and the technical specification disagree (scale 0.1 in the specification, 0.001 in the file). The file's own scale and offset give the physical value; use them.
 - `bio12`: the file and the technical specification disagree (scale 0.1 in the specification, 1 in the file). The file's own scale and offset give the physical value; use them.
-- `tas`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmax`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
-- `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
+- `tas`, `tasmax`, `tasmin`: the file and the technical specification disagree (offset -273.15 in the specification, 0 in the file; unit °C in the specification, K in the file). The file's own scale and offset give the physical value; use them.
 
 ## Related collections
 
