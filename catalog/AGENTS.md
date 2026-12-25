@@ -22,7 +22,7 @@ Then read each href at the point with rasterio and apply the asset's `raster:sca
 
 ## What to know first
 
-- Stored values are integers: physical = stored x `raster:scale` + `raster:offset`, per asset.
+- Stored values are integers, except the float32 snowfall files: physical = stored x `raster:scale` + `raster:offset`, per asset. Compute in floating point.
 - Monthly temperatures are in kelvin; bioclim temperatures in °C.
 - Ocean cells hold values although CHELSA is a land product.
 - `chelsa:variable` + `chelsa:period` (+ `chelsa:model` + `chelsa:scenario` for futures) identify a layer, and all 30 arc second layers share one pixel grid.
@@ -30,7 +30,7 @@ Then read each href at the point with rasterio and apply the asset's `raster:sca
 
 ## CRS
 
-EPSG:4326, pixel-is-area. A pixel is 1/120 degree: about 0.93 km north-south everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large area weights the poles too much. Weight by cos(latitude) or reproject to an equal-area CRS before you average or count. The grid's outer edges sit half an arc-second off whole degrees (specification, section 4).
+EPSG:4326, pixel-is-area. On the main 30 arc second grid a pixel is 1/120 degree: about 0.93 km north-south everywhere, and 0.93 km x cos(latitude) east-west, so a pixel mean over a large area weights the poles too much. Weight by cos(latitude) or reproject to an equal-area CRS before you average or count. That grid's outer edges sit half an arc-second off whole degrees (specification, section 4). The cloud cover files (`clt` and its bioclim summaries) are on a 0.025 degree grid instead; each asset's `proj:shape` and `proj:transform` give its exact grid.
 
 ## Structure
 

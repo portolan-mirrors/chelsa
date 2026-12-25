@@ -44,7 +44,7 @@ EPSG:4326, pixel-is-area; weight by cos(latitude) before you average (see the [r
 - Nodata is per file (`nodata` on each asset): 65535 for most files (uint16); 32767 for `cmimax`, `cmimean`, `cmimin`, `cmirange` (int16); -9999 for `esd`, `hsd`, `mds`, `sfd` (float32); 2147483647 for `gdd0`, `gdd5`, `gdd10` (int32); 2147483647 for `gsp` (uint32); -32768 for `swb` (int16). Mask it before arithmetic.
 - `bio03`: the file and the technical specification disagree (scale 0.1 in the specification, 0.001 in the file). The file's own scale and offset give the physical value; use them.
 - `bio12`: the file and the technical specification disagree (scale 0.1 in the specification, 1 in the file). The file's own scale and offset give the physical value; use them.
-- `swb`: The upstream file's own metadata is a copy of bio01's (variable bio01, Mean Annual Near-Surface Air Temperature, °C); do not trust it. The upstream file is a striped GeoTIFF with no overviews, so the `data` asset is this mirror's lossless COG copy and the original is the `source` asset.
+- `swb`: Both GeoTIFFs, the upstream file and this mirror's lossless COG copy (which keeps its tags), carry metadata copied from bio01's (variable bio01, air_temperature, Mean Annual Near-Surface Air Temperature, °C); do not trust those tags. The upstream file is a striped GeoTIFF with no overviews, so the `data` asset is the COG copy and the original is the `source` asset.
 
 ## Related collections
 
