@@ -49,10 +49,17 @@ jobs:
         run: |
           python -m pip install --quiet -r requirements.txt 'rashid>=0.5.2,<0.6.0'
           npm install --global stac-node-validator@2.0.0
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin
 
       - name: Build the tree from the published state, and stop on drift
         run: |
-          python tools/build_catalog.py --from-published
+          # A change to an overview or thumbnail definition rebuilds that
+          # derivative from WSL's files (no listing, no hashing); the build
+          # refuses an overview or thumbnail record the definitions no longer
+          # describe.
+          python tools/sync.py --from-published --no-listing
+          python tools/build_catalog.py
           drift=$(git status --porcelain --untracked-files=all -- catalog/)
           if [ -n "$drift" ]; then echo "$drift"; exit 1; fi
 
@@ -85,6 +92,9 @@ jobs:
             exit 0
           fi
           python tools/publish.py --confirm
+          # Advances the state only after the catalog is published; it differs
+          # from the published one only when a derivative was rebuilt above.
+          python tools/publish_state.py --confirm
 
       - name: Run the documented queries against the publication
         run: python tests/test_doc_queries.py

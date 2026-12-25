@@ -82,6 +82,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--from-published", action="store_true")
     ap.add_argument("--force", action="store_true", help="rebuild every overview and the tree")
+    ap.add_argument("--no-listing", action="store_true",
+                    help="do not list or hash the bucket: only rebuild derivatives and the "
+                         "tree from the state (CI on a pull request, publish.yml)")
     ap.add_argument("--max-gb", type=float, default=200,
                     help="stream at most this many GB for MD5s in one run (default 200, "
                          "about an hour from SWITCH); the rest waits for the next run")
@@ -90,10 +93,14 @@ def main() -> int:
     if args.from_published:
         build_catalog.download_published()
         print("published baseline downloaded")
-    summary = upstream.update_state(STATE_FILE, max_bytes=int(args.max_gb * 1e9))
-    print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in summary.items()}),
-          flush=True)
-    headers = upstream.update_headers(STATE_FILE)
+    if args.no_listing:
+        summary = {"added": [], "changed": [], "removed": [], "deferred": []}
+        headers = 0
+    else:
+        summary = upstream.update_state(STATE_FILE, max_bytes=int(args.max_gb * 1e9))
+        print(json.dumps({k: (len(v) if isinstance(v, list) else v)
+                          for k, v in summary.items()}), flush=True)
+        headers = upstream.update_headers(STATE_FILE)
     state = json.loads(STATE_FILE.read_text())
     pending = set(state.get("pending", []))
     if args.force:
@@ -111,6 +118,14 @@ def main() -> int:
         mark_pending(pending)
 
     rebuild = stale_overviews(json.loads(STATE_FILE.read_text()), args.force)
+    # A thumbnail is drawn from its default overview's local file, which a
+    # clean checkout does not have: rebuild that overview too.
+    for coll in stale_thumbnails(json.loads(STATE_FILE.read_text()), args.force):
+        d = next(x for x in overviews.for_collection(coll) if x["default"])
+        ident = f"{coll}/{d['name']}"
+        local = build_catalog.CATALOG / coll / f"overview-{d['name']}.tif"
+        if ident not in rebuild and not local.exists():
+            rebuild.append(ident)
     if rebuild:
         pending.add("catalog")
         mark_pending(pending)

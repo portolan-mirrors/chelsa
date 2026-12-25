@@ -648,6 +648,7 @@ def collection_desc(c: Coll) -> str:
             "derived variables, from five bias-adjusted ISIMIP3b CMIP6 models under SSP1-2.6, "
             "SSP3-7.0 and SSP5-8.5, at 30 arc seconds."),
     }[c.id]
+    what += grid_exceptions(c)
     conv = sorted({f.var for f in c.files if not f.is_cog})
     copied = ("nothing is copied" if not conv else
               "nothing is copied except a lossless COG copy of "
@@ -895,9 +896,9 @@ def grid_exceptions(c: Coll) -> str:
         return ""
     parts = [f"{', '.join(f'`{v}`' for v in sorted(vs))} ({rows[1]} x {rows[0]} pixels of "
              f"{res:g} degree)" for (rows, res), vs in sorted(odd.items())]
-    return (" The exceptions are on another grid and do not align with the others: "
-            + "; ".join(parts) + ". Resample them (or the others) onto one grid before you "
-            "compare pixels.")
+    return (" Not every file is on the 30 arc second grid: "
+            + "; ".join(parts) + " do not align with the others. Resample onto one grid "
+            "before you compare pixels.")
 
 
 def legend_tables(c: Coll) -> list[str]:
@@ -1001,6 +1002,10 @@ def collection_readme(c: Coll, colls: list[Coll]) -> str:
         "",
         "Definitions, from the source the table names:",
         "",
+        *(["The specification writes the definitions for the observed climatologies, "
+           "computed from ERA5. In this collection each variable is the same quantity "
+           "computed from the bias-adjusted, downscaled CMIP6 model named by "
+           "`chelsa:model`, not from ERA5.", ""] if c.models else []),
         *definitions(c),
         "",
         "## Quickstart",
@@ -1409,6 +1414,19 @@ def stale_overview_records(state: dict) -> list[str]:
     return out
 
 
+def stale_thumbnail_records(state: dict) -> list[str]:
+    """Thumbnails not rendered from the current default overview, frame and
+    renderer: the metadata would describe a picture of something else."""
+    out = []
+    for coll in sorted({d["collection"] for d in ov_defs.DEFS}):
+        d = next(x for x in ov_defs.for_collection(coll) if x["default"])
+        rec = state.get("overviews", {}).get(f"{coll}/{d['name']}")
+        if rec and state.get("thumbnails", {}).get(coll) != ov_defs.thumbnail_digest(
+                d, rec["md5"]):
+            out.append(f"{coll}/thumbnail")
+    return out
+
+
 def state_problems(state) -> list[str]:
     out = []
     if not isinstance(state, dict) or not isinstance(state.get("files"), dict):
@@ -1443,7 +1461,7 @@ def build(from_published: bool = False) -> list[Coll]:
     problems = state_problems(state)
     if problems:
         raise SystemExit(f"{STATE_FILE}: {problems[:5]} ... run tools/sync.py")
-    stale = stale_overview_records(state)
+    stale = stale_overview_records(state) + stale_thumbnail_records(state)
     if stale:
         raise SystemExit("these overviews were built from other sources or another definition "
                          f"than tools/overviews.py now gives: {stale}; run tools/sync.py "

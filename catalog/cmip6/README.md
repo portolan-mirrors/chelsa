@@ -83,6 +83,8 @@ Each value is stored as an integer (or float). Physical value = stored value x s
 
 Definitions, from the source the table names:
 
+The specification writes the definitions for the observed climatologies, computed from ERA5. In this collection each variable is the same quantity computed from the bias-adjusted, downscaled CMIP6 model named by `chelsa:model`, not from ERA5.
+
 - `bio01`: Mean annual daily mean air temperatures averaged over 1 year.
 - `bio02`: Mean diurnal range of temperatures averaged over 1 year.
 - `bio03`: Ratio of diurnal variation to annual variation in temperatures.

@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/chelsa/monthly-climatologies/collection.json) · [Source repository](https://github.com/portolan-mirrors/chelsa) · [Report a problem](https://github.com/portolan-mirrors/chelsa/issues) · [Hosting repository](https://source.coop/portolan-mirrors/chelsa)
 
-Long-term monthly means for 1981-2010 from CHELSA V2.1: one map per calendar month of temperature (mean, minimum, maximum), precipitation, cloud cover, climate moisture index, relative humidity, potential evapotranspiration, shortwave radiation, wind speed and vapour pressure deficit, downscaled from ERA5 to 30 arc seconds (about 1 km). Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query; the stored integers need the scale and offset on each asset.
+Long-term monthly means for 1981-2010 from CHELSA V2.1: one map per calendar month of temperature (mean, minimum, maximum), precipitation, cloud cover, climate moisture index, relative humidity, potential evapotranspiration, shortwave radiation, wind speed and vapour pressure deficit, downscaled from ERA5 to 30 arc seconds (about 1 km). Not every file is on the 30 arc second grid: `clt` (14401 x 7201 pixels of 0.025 degree) do not align with the others. Resample onto one grid before you compare pixels. Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query; the stored integers need the scale and offset on each asset.
 
 ## About the data
 

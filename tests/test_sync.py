@@ -203,6 +203,31 @@ st = {"files": {k: {"etag": "e1"} for k in dd["sources"]},
 check(build_catalog.stale_overview_records(st) == [f"{dd['collection']}/{dd['name']}"],
       "a stale overview record is reported to the build")
 
+# The build refuses a thumbnail rendered from another default or frame.
+coll = dd["collection"]
+st["overviews"][f"{coll}/{dd['name']}"].update(definition=overviews.definition_digest(dd),
+                                               md5="m")
+st["thumbnails"] = {coll: overviews.thumbnail_digest(dd, "m")}
+check(f"{coll}/thumbnail" not in build_catalog.stale_thumbnail_records(st),
+      "a current thumbnail record passes")
+st["thumbnails"][coll] = "old"
+check(f"{coll}/thumbnail" in build_catalog.stale_thumbnail_records(st),
+      "a stale thumbnail record is reported to the build")
+
+# A corrupt local converted copy is made again.
+import convert_cogs  # noqa: E402
+with tempfile.TemporaryDirectory() as tmp:
+    convert_cogs.CATALOG = Path(tmp)
+    (Path(tmp) / "b").mkdir()
+    (Path(tmp) / "b" / "x.tif").write_bytes(b"good")
+    import hashlib  # noqa: E402
+    rec = {"path": "b/x.tif", "size": 4, "md5": hashlib.md5(b"good").hexdigest()}
+    check(convert_cogs.local_ok(rec), "a matching local copy is reused")
+    (Path(tmp) / "b" / "x.tif").write_bytes(b"evil")
+    check(not convert_cogs.local_ok(rec), "a corrupt local copy is converted again")
+    check(convert_cogs.local_ok(dict(rec, path="b/absent.tif")),
+          "an absent copy (clean checkout) is the published one")
+
 # Unknown key layouts fail the state check instead of dropping out.
 check(build_catalog.key_problem("chelsa/global/bioclim/bio01/1981-2010/x/"
                                 "CHELSA_bio01_1981-2010_V.2.1.tif") is not None,

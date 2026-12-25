@@ -50,6 +50,21 @@ def target_for(key: str) -> str:
     return f"{coll}/cog/{parts[-1]}"
 
 
+def local_ok(rec: dict) -> bool:
+    """True when no local copy exists (a clean checkout: the published one is
+    the record's) or the local copy matches the record."""
+    path = CATALOG / rec["path"]
+    if not path.exists():
+        return True
+    if path.stat().st_size != rec["size"]:
+        return False
+    digest = hashlib.md5()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest() == rec["md5"]
+
+
 def needs_conversion(meta: dict) -> bool:
     return (meta.get("header") or {}).get("layout") != "COG"
 
@@ -141,10 +156,12 @@ def main() -> int:
             continue
         rec = conv.get(key)
         if rec and rec["etag"] == meta["etag"] and rec.get("source_md5") == meta["md5"] \
-                and rec.get("recipe") == RECIPE:
+                and rec.get("recipe") == RECIPE and local_ok(rec):
             continue
         print(f"converting {key} ({meta['size'] / 1e6:.0f} MB)", flush=True)
         conv[key] = convert(key, meta)
+        # The items and index still describe the old copy until a rebuild.
+        state["pending"] = sorted(set(state.get("pending", [])) | {"catalog"})
         write_json(args.state, state)
         print(f"  -> {conv[key]['path']}, {conv[key]['size'] / 1e6:.0f} MB, pixels identical")
     write_json(args.state, state)

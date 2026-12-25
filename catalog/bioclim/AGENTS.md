@@ -32,7 +32,7 @@ print(a.shape, round(float(a.mean()), 1))
 ## Join keys
 
 - `chelsa:variable` and `chelsa:period` name a layer in every collection; the CMIP6 collection adds `chelsa:model` and `chelsa:scenario`.
-- Every 30 arc second file shares one grid (origin -180.000139, 83.999861; pixel 1/120 degree), so pixels align across variables, periods, models and collections with no resampling. The exceptions are on another grid and do not align with the others: `cltmax`, `cltmean`, `cltmin`, `cltrange` (14401 x 7201 pixels of 0.025 degree). Resample them (or the others) onto one grid before you compare pixels.
+- Every 30 arc second file shares one grid (origin -180.000139, 83.999861; pixel 1/120 degree), so pixels align across variables, periods, models and collections with no resampling. Not every file is on the 30 arc second grid: `cltmax`, `cltmean`, `cltmin`, `cltrange` (14401 x 7201 pixels of 0.025 degree) do not align with the others. Resample onto one grid before you compare pixels.
 
 ## CRS
 

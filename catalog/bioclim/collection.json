@@ -11,7 +11,7 @@
   ],
   "id": "bioclim",
   "title": "CHELSA V2.1 bioclimatic and derived variables (observed)",
-  "description": "The 19 bioclimatic variables (bio01 to bio19) and CHELSA's derived variables (growing degree days, growing season, Köppen-Geiger classes, snow, net primary productivity, and the CHELSA-BIOCLIM+ monthly summaries), for 1981-2010 and, for the snowfall variables, also 1941-1970 and 1991-2020, at 30 arc seconds. Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied except a lossless COG copy of `swb`, which is not cloud-optimized upstream. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query: the stored integers need the scale and offset on each asset.",
+  "description": "The 19 bioclimatic variables (bio01 to bio19) and CHELSA's derived variables (growing degree days, growing season, Köppen-Geiger classes, snow, net primary productivity, and the CHELSA-BIOCLIM+ monthly summaries), for 1981-2010 and, for the snowfall variables, also 1941-1970 and 1991-2020, at 30 arc seconds. Not every file is on the 30 arc second grid: `cltmax`, `cltmean`, `cltmin`, `cltrange` (14401 x 7201 pixels of 0.025 degree) do not align with the others. Resample onto one grid before you compare pixels. Each item links CHELSA's GeoTIFFs in place on WSL's public SWITCH object store; nothing is copied except a lossless COG copy of `swb`, which is not cloud-optimized upstream. `items.parquet` indexes every item. Read the [agent guide](AGENTS.md) before you query: the stored integers need the scale and offset on each asset.",
   "keywords": [
     "climate",
     "climatology",
