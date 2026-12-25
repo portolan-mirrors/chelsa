@@ -79,6 +79,13 @@ def land_mask(transform: Affine, h: int, w: int) -> np.ndarray:
             return ds.read(1).astype(bool)
 
 
+def live_etag(key: str) -> str:
+    import urllib.request
+    req = urllib.request.Request(f"{HTTPS}/{key}", method="HEAD")
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.headers["ETag"].strip('"')
+
+
 def read_physical(key: str, north: float) -> tuple[np.ma.MaskedArray, Affine]:
     """The source at 1/8 resolution on the clean grid from -90 to ``north``."""
     with rasterio.open(f"/vsicurl/{HTTPS}/{key}") as ds:
@@ -191,6 +198,12 @@ def main() -> int:
         missing = [k for k in d["sources"] if k not in files]
         if missing:
             raise SystemExit(f"{ident}: sources not in the bucket listing: {missing}")
+        # The record names the state's ETags, so read only those versions.
+        for k in d["sources"]:
+            live = live_etag(k)
+            if live != files[k]["etag"]:
+                raise SystemExit(f"{ident}: {k} is now ETag {live}, the state has "
+                                 f"{files[k]['etag']}; run tools/sync.py with the listing")
         out = CATALOG / d["collection"] / f"overview-{d['name']}.tif"
         rec = build(d, out)
         rec["sources"] = {k: files[k]["etag"] for k in d["sources"]}

@@ -67,9 +67,22 @@ def stale_thumbnails(state: dict, force: bool) -> list[str]:
         d = next(x for x in overviews.for_collection(coll) if x["default"])
         rec = state.get("overviews", {}).get(f"{coll}/{d['name']}")
         want = overviews.thumbnail_digest(d, rec["md5"]) if rec else None
-        if force or state.get("thumbnails", {}).get(coll) != want:
+        thumb = state.get("thumbnails", {}).get(coll)
+        thumb = thumb if isinstance(thumb, dict) else {}
+        png = build_catalog.CATALOG / coll / "thumbnail.png"
+        if force or thumb.get("digest") != want or not png.exists() \
+                or build_catalog.md5_file(png) != thumb.get("md5"):
             out.append(coll)
     return out
+
+
+def overview_on_disk(state: dict, ident: str) -> bool:
+    """True when the overview's local file is the one its record describes."""
+    coll, name = ident.split("/")
+    local = build_catalog.CATALOG / coll / f"overview-{name}.tif"
+    rec = state.get("overviews", {}).get(ident)
+    return bool(rec) and local.exists() and local.stat().st_size == rec["size"] \
+        and build_catalog.md5_file(local) == rec["md5"]
 
 
 def mark_pending(pending: set) -> None:
@@ -96,6 +109,12 @@ def main() -> int:
     if args.no_listing:
         summary = {"added": [], "changed": [], "removed": [], "deferred": []}
         headers = 0
+        state = json.loads(STATE_FILE.read_text())
+        stale = [k for k, m in state["files"].items()
+                 if not m.get("header") or m.get("header_etag") != m["etag"]]
+        if stale:
+            raise SystemExit(f"{len(stale)} files have no current header (e.g. {stale[0]}); "
+                             "run tools/sync.py with the listing first")
     else:
         summary = upstream.update_state(STATE_FILE, max_bytes=int(args.max_gb * 1e9))
         print(json.dumps({k: (len(v) if isinstance(v, list) else v)
@@ -123,8 +142,8 @@ def main() -> int:
     for coll in stale_thumbnails(json.loads(STATE_FILE.read_text()), args.force):
         d = next(x for x in overviews.for_collection(coll) if x["default"])
         ident = f"{coll}/{d['name']}"
-        local = build_catalog.CATALOG / coll / f"overview-{d['name']}.tif"
-        if ident not in rebuild and not local.exists():
+        if ident not in rebuild and not overview_on_disk(json.loads(STATE_FILE.read_text()),
+                                                         ident):
             rebuild.append(ident)
     if rebuild:
         pending.add("catalog")
@@ -141,7 +160,11 @@ def main() -> int:
         state = json.loads(STATE_FILE.read_text())
         d = next(x for x in overviews.for_collection(coll) if x["default"])
         rec = state["overviews"][f"{coll}/{d['name']}"]
-        state.setdefault("thumbnails", {})[coll] = overviews.thumbnail_digest(d, rec["md5"])
+        if not overview_on_disk(state, f"{coll}/{d['name']}"):
+            raise SystemExit(f"{coll}: the overview on disk is not the recorded one")
+        state.setdefault("thumbnails", {})[coll] = {
+            "digest": overviews.thumbnail_digest(d, rec["md5"]),
+            "md5": build_catalog.md5_file(build_catalog.CATALOG / coll / "thumbnail.png")}
         upstream.write_json(STATE_FILE, state)
 
     changed = bool(pending)

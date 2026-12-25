@@ -82,7 +82,10 @@ env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm \
 
 `tools/publish.py` runs `tools/preflight.py` first, uploads only changed files
 and never deletes. `tools/publish_state.py` refuses a state with a pending
-rebuild. This repository does not use `portolan push`.
+rebuild. This repository does not use `portolan push`. The data.source.coop
+gateway drops object metadata, so a publish through it cannot match the
+converted COG's recorded MD5 and uploads that one file (about 300 MB) again;
+CI writes to the bucket directly, where the metadata stays.
 
 ### Validation
 

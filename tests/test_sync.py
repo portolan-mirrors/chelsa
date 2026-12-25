@@ -207,10 +207,17 @@ check(build_catalog.stale_overview_records(st) == [f"{dd['collection']}/{dd['nam
 coll = dd["collection"]
 st["overviews"][f"{coll}/{dd['name']}"].update(definition=overviews.definition_digest(dd),
                                                md5="m")
-st["thumbnails"] = {coll: overviews.thumbnail_digest(dd, "m")}
+_real_catalog = build_catalog.CATALOG
+build_catalog.CATALOG = Path(tempfile.mkdtemp())
+st["thumbnails"] = {coll: {"digest": overviews.thumbnail_digest(dd, "m"), "md5": "x"}}
 check(f"{coll}/thumbnail" not in build_catalog.stale_thumbnail_records(st),
       "a current thumbnail record passes")
-st["thumbnails"][coll] = "old"
+(build_catalog.CATALOG / coll).mkdir()
+(build_catalog.CATALOG / coll / "thumbnail.png").write_bytes(b"other")
+check(any(r.startswith(f"{coll}/thumbnail") for r in build_catalog.stale_thumbnail_records(st)),
+      "a thumbnail.png that is not the recorded render is reported")
+build_catalog.CATALOG = _real_catalog
+st["thumbnails"][coll] = {"digest": "old"}
 check(f"{coll}/thumbnail" in build_catalog.stale_thumbnail_records(st),
       "a stale thumbnail record is reported to the build")
 

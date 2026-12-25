@@ -131,9 +131,9 @@ The specification writes the definitions for the observed climatologies, compute
 - `pr`: "Amount" means mass per unit area. "Precipitation" in the earth's atmosphere means precipitation of water in all phases.
 - `scd`: Number of days with snowcover calculated using the snowpack model implementation from TREELIM (https://doi.org/10.1007/s00035-014-0124-0).
 - `swe`: Amount of liquid water if snow is melted.
-- `tas`: Daily mean air temperatures at 2 metres from hourly ERA5 data.
-- `tasmax`: Daily maximum air temperatures at 2 metres from hourly ERA5 data.
-- `tasmin`: Daily minimum air temperatures at 2 metres from hourly ERA5 data.
+- `tas`: Daily mean air temperatures at 2 metres from the bias-adjusted, downscaled CMIP6 model output.
+- `tasmax`: Daily maximum air temperatures at 2 metres from the bias-adjusted, downscaled CMIP6 model output.
+- `tasmin`: Daily minimum air temperatures at 2 metres from the bias-adjusted, downscaled CMIP6 model output.
 
 ## Quickstart
 

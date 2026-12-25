@@ -25,5 +25,5 @@ __pycache__/
 /catalog/*/*/
 !/catalog/*/styles/
 /work
-/grades/*/facts.json
+/grades/
 /.roborev/

@@ -835,6 +835,9 @@ def definitions(c: Coll) -> list[str]:
             continue
         d, _ = c.v.definition(var)
         if d:
+            if c.models:
+                d = re.sub(r"from (hourly |daily )?ERA5( data)?",
+                           "from the bias-adjusted, downscaled CMIP6 model output", d)
             out.append(f"- `{var}`: {d}")
     for base, members in sorted(summaries.items()):
         d, _ = c.v.definition(base)
@@ -1421,9 +1424,17 @@ def stale_thumbnail_records(state: dict) -> list[str]:
     for coll in sorted({d["collection"] for d in ov_defs.DEFS}):
         d = next(x for x in ov_defs.for_collection(coll) if x["default"])
         rec = state.get("overviews", {}).get(f"{coll}/{d['name']}")
-        if rec and state.get("thumbnails", {}).get(coll) != ov_defs.thumbnail_digest(
+        thumb = state.get("thumbnails", {}).get(coll)
+        png = CATALOG / coll / "thumbnail.png"
+        if not rec:
+            if png.exists():
+                out.append(f"{coll}/thumbnail (no record of its default overview)")
+            continue
+        if not isinstance(thumb, dict) or thumb.get("digest") != ov_defs.thumbnail_digest(
                 d, rec["md5"]):
             out.append(f"{coll}/thumbnail")
+        elif png.exists() and md5_file(png) != thumb.get("md5"):
+            out.append(f"{coll}/thumbnail (thumbnail.png is not the recorded render)")
     return out
 
 
